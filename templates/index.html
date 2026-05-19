@@ -96,7 +96,11 @@
             border-radius: 12px; padding: 20px; margin-bottom: 15px;
             border: 1px solid #e2e8f0;
         }
-        .chat-bubble { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.6; word-wrap: break-word; }
+        /* [تعديل 2]: إضافة white-space لحفظ الأسطر الفارغة والتنسيق داخل فقاعات الشات بوت */
+        .chat-bubble { 
+            max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 12px; 
+            font-size: 0.92rem; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; 
+        }
         .chat-bubble.user { background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
         .chat-bubble.bot  { background: #1a1a2e; color: #e2e8f0; margin-right: auto; border-bottom-left-radius: 4px; }
         .chat-input-area { display: flex; gap: 10px; }
@@ -163,7 +167,8 @@
     <div class="row mb-4">
         <div class="col-md-3"><div class="stat-card stat-purple"><h3>{{ initial_rows }}</h3><p>Initial Rows</p></div></div>
         <div class="col-md-3"><div class="stat-card stat-green"><h3>{{ final_rows }}</h3><p>Final Rows</p></div></div>
-        <div class="col-md-3"><div class="stat-card stat-blue"><h3>{{ columns | length }}</h3><p>Columns</p></div></div>
+        <!-- [تعديل 1]: استخدام المتغير num_columns القادم جاهزاً ومحسوباً لتفادي أخطاء جينجا -->
+        <div class="col-md-3"><div class="stat-card stat-blue"><h3>{{ num_columns }}</h3><p>Columns</p></div></div>
         <div class="col-md-3"><div class="stat-card stat-red"><h3>{{ duplicates }}</h3><p>Duplicates Removed</p></div></div>
     </div>
 
