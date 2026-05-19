@@ -7,7 +7,7 @@ app = Flask(__name__)
 # Route to fix the 404 error and confirm the app is alive
 @app.route('/')
 def home():
-    return "Universal DataFlow System is Live and Running!"
+    return render_template('index.html')
 
 # Route to handle AI queries using direct requests
 @app.route('/ask', methods=['POST'])
