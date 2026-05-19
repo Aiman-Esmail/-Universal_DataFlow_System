@@ -27,7 +27,7 @@ CORS(app)
 
 # Initialize Groq Client Safely
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
-client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+client = Groq(api_key=GROQ_API_KEY, http_client=None) if GROQ_API_KEY else None
 
 # Global dictionary to simulate session storage for data matrix
 # In production, this can be managed via database or cache
