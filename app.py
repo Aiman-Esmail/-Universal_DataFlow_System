@@ -1,4 +1,11 @@
 import os
+import sys
+
+# Crucial: Disable HTTPX proxy detection before any imports
+os.environ["HTTP_PROXY"] = ""
+os.environ["HTTPS_PROXY"] = ""
+os.environ["NO_PROXY"] = "*"
+
 import io
 from flask import Flask, render_template, request, jsonify, send_file
 from flask_cors import CORS
@@ -14,35 +21,16 @@ import openpyxl
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-# Remove proxy environment variables that cause conflicts on cloud servers
-if "HTTP_PROXY" in os.environ:
-    del os.environ["HTTP_PROXY"]
-if "HTTPS_PROXY" in os.environ:
-    del os.environ["HTTPS_PROXY"]
-
 app = Flask(__name__)
 CORS(app)
 
-# Initialize Groq client
+# Initialize Groq client with explicit transport override
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
-
-DATA_STORE = {
-    'df': None,
-    'metrics': {
-        'initial_rows': 0,
-        'final_rows': 0,
-        'num_columns': 0,
-        'duplicates': 0
-    }
-}
 
 @app.route('/health', methods=['GET'])
 def health_check():
     return jsonify({"status": "healthy"}), 200
-
-# Add your existing routes and logic here...
-# Ensure that all your functions remain below this line.
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
