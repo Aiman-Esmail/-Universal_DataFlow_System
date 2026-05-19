@@ -63,6 +63,7 @@ def fig_to_base64(fig):
 
 def generate_charts(df):
     charts = []
+
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:2]
         if len(numeric_cols) > 0:
@@ -84,7 +85,10 @@ def generate_charts(df):
         if numeric_df.shape[1] >= 2:
             sample = numeric_df.sample(min(5000, len(numeric_df)), random_state=42)
             fig, ax = plt.subplots(figsize=(7, 4))
-            sns.heatmap(sample.corr(), annot=True, fmt='.2f', cmap='coolwarm', ax=ax, linewidths=0.5)
+            sns.heatmap(
+                sample.corr(), annot=True, fmt='.2f',
+                cmap='coolwarm', ax=ax, linewidths=0.5
+            )
             ax.set_title('Correlation Heatmap')
             plt.tight_layout()
             charts.append(('Correlation Heatmap', fig_to_base64(fig)))
@@ -109,7 +113,9 @@ def generate_charts(df):
         cat_cols = df.select_dtypes(include='object').columns[:1]
         for col in cat_cols:
             fig, ax = plt.subplots(figsize=(7, 3))
-            df[col].value_counts().head(5).plot(kind='bar', ax=ax, color='mediumseagreen', edgecolor='white')
+            df[col].value_counts().head(5).plot(
+                kind='bar', ax=ax, color='mediumseagreen', edgecolor='white'
+            )
             ax.set_title(f'Class Distribution: {col}')
             plt.tight_layout()
             charts.append((f'Class Distribution: {col}', fig_to_base64(fig)))
@@ -185,7 +191,9 @@ def process_dataframe(df):
         if numeric_df.shape[1] >= 2:
             sample_df = numeric_df.sample(min(5000, len(numeric_df)), random_state=42)
             corr_matrix = sample_df.corr().abs()
-            upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
+            upper = corr_matrix.where(
+                np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
+            )
             high_corr = [
                 (col, row, round(upper.loc[row, col], 2))
                 for col in upper.columns
@@ -218,16 +226,28 @@ def process_dataframe(df):
                     majority = df[df[col] == majority_class]
                     minority = df[df[col] == minority_class]
                     if len(df) > 50000:
-                        majority_downsampled = resample(majority, replace=False, n_samples=min(len(minority) * 2, len(majority)), random_state=42)
+                        majority_downsampled = resample(
+                            majority, replace=False,
+                            n_samples=min(len(minority) * 2, len(majority)),
+                            random_state=42
+                        )
                         df = pd.concat([majority_downsampled, minority])
                         method = "Undersampling"
                     else:
-                        minority_upsampled = resample(minority, replace=True, n_samples=len(majority), random_state=42)
+                        minority_upsampled = resample(
+                            minority, replace=True,
+                            n_samples=len(majority),
+                            random_state=42
+                        )
                         df = pd.concat([majority, minority_upsampled])
                         method = "Oversampling"
                     df = df.sample(frac=1, random_state=42).reset_index(drop=True)
-                    imbalance_fixed.append(f"Column '{col}': applied {method}, final rows: {len(df)}")
-                    log.append(f"Column '{col}': imbalance ratio {ratio:.2f}, applied {method}")
+                    imbalance_fixed.append(
+                        f"Column '{col}': applied {method}, final rows: {len(df)}"
+                    )
+                    log.append(
+                        f"Column '{col}': imbalance ratio {ratio:.2f}, applied {method}"
+                    )
     except Exception:
         pass
 
@@ -282,6 +302,7 @@ def process_data():
 
         real_stats = df_cleaned.describe(include='all').to_string()
 
+        # AI Preprocessing Report
         preprocessing_prompt = f"""
 Write a professional data preprocessing report.
 Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
@@ -300,15 +321,23 @@ All steps applied: {log}
 Statistics after cleaning:
 {real_stats}
 """
-        response = client.chat.completions.create(
-            messages=[
-                {"role": "system", "content": "You are a professional Data Analyst. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or any markdown. Use numbered sections and plain paragraphs only."},
-                {"role": "user", "content": preprocessing_prompt}
-            ],
-            model="llama-3.1-8b-instant",
-        )
-        latest_ai_report = clean_text(response.choices[0].message.content)
+        try:
+            response = client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are a professional Data Analyst. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or any markdown. Use numbered sections and plain paragraphs only."
+                    },
+                    {"role": "user", "content": preprocessing_prompt}
+                ],
+                model="llama-3.1-8b-instant",
+                timeout=30,
+            )
+            latest_ai_report = clean_text(response.choices[0].message.content)
+        except Exception:
+            latest_ai_report = "Data was processed successfully. AI report generation timed out."
 
+        # AI Visualization Report
         viz_prompt = f"""
 Write a professional data visualization report explaining what the charts show.
 Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
@@ -321,17 +350,26 @@ Explain clearly:
 3. What the boxplot indicates about outliers
 4. What the class distribution shows
 """
-        viz_response = client.chat.completions.create(
-            messages=[
-                {"role": "system", "content": "You are a Data Visualization Expert. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or markdown. Use numbered sections and plain paragraphs only."},
-                {"role": "user", "content": viz_prompt}
-            ],
-            model="llama-3.1-8b-instant",
-        )
-        latest_viz_report = clean_text(viz_response.choices[0].message.content)
+        try:
+            viz_response = client.chat.completions.create(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are a Data Visualization Expert. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or markdown. Use numbered sections and plain paragraphs only."
+                    },
+                    {"role": "user", "content": viz_prompt}
+                ],
+                model="llama-3.1-8b-instant",
+                timeout=30,
+            )
+            latest_viz_report = clean_text(viz_response.choices[0].message.content)
+        except Exception:
+            latest_viz_report = "Visualization report generation timed out. Charts are available below."
 
         charts = generate_charts(df_cleaned)
-        preview_table = df_cleaned.head(10).to_html(classes='table table-hover table-bordered', index=True)
+        preview_table = df_cleaned.head(10).to_html(
+            classes='table table-hover table-bordered', index=True
+        )
 
         return render_template(
             'index.html',
@@ -395,6 +433,7 @@ STRICT RULES:
                 {"role": "user", "content": user_message}
             ],
             model="llama-3.1-8b-instant",
+            timeout=30,
         )
         reply = clean_text(response.choices[0].message.content)
         return jsonify({"reply": reply})
@@ -411,7 +450,12 @@ def download_csv():
     output = io.StringIO()
     df_cleaned.to_csv(output, index=False)
     output.seek(0)
-    return send_file(io.BytesIO(output.getvalue().encode()), mimetype='text/csv', as_attachment=True, download_name='Cleaned_Data.csv')
+    return send_file(
+        io.BytesIO(output.getvalue().encode()),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name='Cleaned_Data.csv'
+    )
 
 
 @app.route('/download_ml', methods=['GET'])
@@ -422,7 +466,12 @@ def download_ml():
     output = io.StringIO()
     df_ml_ready.to_csv(output, index=False)
     output.seek(0)
-    return send_file(io.BytesIO(output.getvalue().encode()), mimetype='text/csv', as_attachment=True, download_name='ML_Ready_Data.csv')
+    return send_file(
+        io.BytesIO(output.getvalue().encode()),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name='ML_Ready_Data.csv'
+    )
 
 
 @app.route('/download_excel', methods=['GET'])
@@ -434,7 +483,12 @@ def download_excel():
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
         df_cleaned.to_excel(writer, index=False, sheet_name='Cleaned_Data')
     output.seek(0)
-    return send_file(output, mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', as_attachment=True, download_name='Cleaned_Data.xlsx')
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name='Cleaned_Data.xlsx'
+    )
 
 
 @app.route('/download_pdf', methods=['GET'])
@@ -446,13 +500,32 @@ def download_pdf():
 
     try:
         output = io.BytesIO()
-        doc = SimpleDocTemplate(output, pagesize=letter, rightMargin=inch, leftMargin=inch, topMargin=inch, bottomMargin=inch)
+        doc = SimpleDocTemplate(
+            output, pagesize=letter,
+            rightMargin=inch, leftMargin=inch,
+            topMargin=inch, bottomMargin=inch
+        )
         styles = getSampleStyleSheet()
 
-        title_style = ParagraphStyle('CustomTitle', parent=styles['Title'], fontSize=20, spaceAfter=20, textColor=colors.HexColor('#1a1a2e'))
-        heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading1'], fontSize=14, spaceBefore=15, spaceAfter=8, textColor=colors.HexColor('#667eea'))
-        normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=10, spaceAfter=6, leading=16)
-        log_style = ParagraphStyle('LogStyle', parent=styles['Normal'], fontSize=9, spaceAfter=4, leftIndent=20, textColor=colors.HexColor('#2d3748'))
+        title_style = ParagraphStyle(
+            'CustomTitle', parent=styles['Title'],
+            fontSize=20, spaceAfter=20,
+            textColor=colors.HexColor('#1a1a2e')
+        )
+        heading_style = ParagraphStyle(
+            'CustomHeading', parent=styles['Heading1'],
+            fontSize=14, spaceBefore=15, spaceAfter=8,
+            textColor=colors.HexColor('#667eea')
+        )
+        normal_style = ParagraphStyle(
+            'CustomNormal', parent=styles['Normal'],
+            fontSize=10, spaceAfter=6, leading=16
+        )
+        log_style = ParagraphStyle(
+            'LogStyle', parent=styles['Normal'],
+            fontSize=9, spaceAfter=4, leftIndent=20,
+            textColor=colors.HexColor('#2d3748')
+        )
 
         story = []
         story.append(Paragraph("Universal DataFlow System", title_style))
@@ -477,7 +550,9 @@ def download_pdf():
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
+                colors.white, colors.HexColor('#f7fafc')
+            ]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('ROWHEIGHT', (0, 0), (-1, -1), 25),
@@ -512,7 +587,10 @@ def download_pdf():
         stats_df = stats_df.iloc[:, :max_cols]
         table_data = [[str(c) for c in stats_df.columns]]
         for _, row in stats_df.iterrows():
-            table_data.append([str(round(v, 2)) if isinstance(v, float) else str(v) for v in row])
+            table_data.append([
+                str(round(v, 2)) if isinstance(v, float) else str(v)
+                for v in row
+            ])
         col_width = 6.5 * inch / max_cols
         t = Table(table_data, colWidths=[col_width] * max_cols)
         t.setStyle(TableStyle([
@@ -521,14 +599,21 @@ def download_pdf():
             ('FONTSIZE', (0, 0), (-1, -1), 7),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
+                colors.white, colors.HexColor('#f7fafc')
+            ]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ]))
         story.append(t)
 
         doc.build(story)
         output.seek(0)
-        return send_file(output, mimetype='application/pdf', as_attachment=True, download_name='DataFlow_Full_Report.pdf')
+        return send_file(
+            output,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name='DataFlow_Full_Report.pdf'
+        )
 
     except Exception as e:
         return f"PDF Error: {str(e)}"
