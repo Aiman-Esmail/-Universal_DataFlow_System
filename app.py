@@ -6,9 +6,14 @@ from data_processor import process_data
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
 
-
+# Ensure the upload folder exists
 if not os.path.exists(app.config['UPLOAD_FOLDER']):
     os.makedirs(app.config['UPLOAD_FOLDER'])
+
+# Health check route for Render
+@app.route('/health')
+def health_check():
+    return "OK", 200
 
 @app.route('/')
 def home():
@@ -26,9 +31,11 @@ def upload_file():
     file_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
     file.save(file_path)
     
-    
+    # Process the data using the imported function
     result = process_data(file_path)
     return jsonify(result)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # Use the port provided by Render, default to 5000 for local dev
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port)
