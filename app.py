@@ -11,6 +11,7 @@ from flask import Flask, render_template, request, send_file, jsonify
 from werkzeug.exceptions import RequestEntityTooLarge
 from groq import Groq
 from sklearn.preprocessing import LabelEncoder, StandardScaler
+# [تعديل 1]: استيراد دالة resample بشكل صحيح لتجنب NameError
 from sklearn.utils import resample
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -349,6 +350,7 @@ Explain clearly:
             classes='table table-hover table-bordered', index=True
         )
 
+        # [تعديل 2]: حساب وإرسال num_columns جاهزاً لتفادي مشاكل التفسير في Jinja2
         return render_template(
             'index.html',
             message="Data Processed Successfully!",
@@ -360,6 +362,7 @@ Explain clearly:
             final_rows=summary['final_rows'],
             duplicates=summary['duplicates'],
             columns=list(df_cleaned.columns),
+            num_columns=len(df_cleaned.columns),
             preprocessing_log=log
         )
 
