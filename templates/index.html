@@ -4,58 +4,270 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal DataFlow System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f4f4f4; }
-        .container { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
-        .stats { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
-        .box { padding: 15px; border-radius: 5px; color: white; width: 150px; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .hero { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); color: white; padding: 60px 30px; border-radius: 20px; margin-bottom: 30px; text-align: center; }
+        .hero h1 { font-size: 2.8rem; font-weight: 700; }
+        .hero p { color: #a0aec0; font-size: 1.1rem; margin-top: 10px; }
+        .hero-icon { font-size: 4rem; margin-bottom: 15px; }
+        .card-custom { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 25px; }
+        .section-title { font-size: 1.3rem; font-weight: 700; color: #1a1a2e; border-left: 4px solid #667eea; padding-left: 12px; margin-bottom: 20px; }
+        .upload-area { border: 2px dashed #cbd5e0; border-radius: 12px; padding: 40px; text-align: center; background: #f7fafc; transition: 0.3s; cursor: pointer; }
+        .upload-area:hover { border-color: #667eea; background: #ebf4ff; }
+        .upload-area input[type="file"] { display: none; }
+        .upload-icon { font-size: 3.5rem; margin-bottom: 10px; }
+        .btn-process { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 14px 35px; border-radius: 12px; font-size: 1rem; font-weight: 600; width: 100%; margin-top: 15px; transition: 0.3s; cursor: pointer; }
+        .btn-process:hover { opacity: 0.9; transform: translateY(-2px); color: white; }
+        .stat-card { border-radius: 14px; padding: 25px; text-align: center; margin-bottom: 15px; color: white; }
+        .stat-purple { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-green  { background: linear-gradient(135deg, #38a169, #2f855a); }
+        .stat-blue   { background: linear-gradient(135deg, #3182ce, #2b6cb0); }
+        .stat-red    { background: linear-gradient(135deg, #e53e3e, #c53030); }
+        .stat-card h3 { font-size: 2.2rem; font-weight: 700; margin: 0; }
+        .stat-card p  { margin: 5px 0 0; opacity: 0.85; font-size: 0.9rem; }
+        .nav-tabs { border-bottom: 2px solid #e2e8f0; margin-bottom: 25px; }
+        .nav-tabs .nav-link { color: #718096; font-weight: 600; border: none; padding: 12px 20px; transition: 0.3s; }
+        .nav-tabs .nav-link:hover { color: #667eea; }
+        .nav-tabs .nav-link.active { color: #667eea; border-bottom: 3px solid #667eea; background: transparent; }
+        .ai-report { background: #1a1a2e; color: #e2e8f0; border-radius: 12px; padding: 25px; font-size: 0.95rem; line-height: 1.9; white-space: pre-wrap; }
+        .log-item { background: #f0fff4; border-left: 4px solid #38a169; padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; color: #276749; }
+        .log-item.warning { background: #fffbeb; border-left-color: #d69e2e; color: #744210; }
+        .table-wrapper { overflow-x: auto; border-radius: 10px; }
+        .table { font-size: 0.88rem; }
+        .table thead th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px; }
+        .chart-card { background: white; border-radius: 14px; padding: 15px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; }
+        .chart-title { font-weight: 600; color: #1a1a2e; text-align: center; margin-bottom: 10px; }
+        .chart-img { border-radius: 10px; width: 100%; transition: 0.3s; }
+        .chart-img:hover { transform: scale(1.02); }
+        .btn-download { color: white; border: none; padding: 12px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; text-decoration: none; display: inline-block; margin: 5px; transition: 0.3s; }
+        .btn-csv   { background: linear-gradient(135deg, #38a169, #2f855a); }
+        .btn-ml    { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .btn-excel { background: linear-gradient(135deg, #3182ce, #2b6cb0); }
+        .btn-pdf   { background: linear-gradient(135deg, #e53e3e, #c53030); }
+        .btn-download:hover { opacity: 0.9; transform: translateY(-2px); color: white; }
+        .download-box { background: #f7fafc; border-radius: 12px; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
+        .download-box h6 { font-weight: 700; margin-bottom: 6px; }
+        .download-box p  { font-size: 0.88rem; color: #718096; margin: 0 0 12px; }
+        .chat-container { height: 400px; overflow-y: auto; background: #f7fafc; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid #e2e8f0; }
+        .chat-bubble { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.6; word-wrap: break-word; }
+        .chat-bubble.user { background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
+        .chat-bubble.bot  { background: #1a1a2e; color: #e2e8f0; margin-right: auto; border-bottom-left-radius: 4px; }
+        .chat-input-area { display: flex; gap: 10px; }
+        .chat-input { flex: 1; border-radius: 10px; border: 1.5px solid #cbd5e0; padding: 12px 16px; font-size: 0.95rem; outline: none; transition: 0.3s; }
+        .chat-input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
+        .btn-send { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .suggestion-btn { background: #ebf4ff; color: #3182ce; border: 1px solid #bee3f8; border-radius: 20px; padding: 6px 14px; font-size: 0.82rem; cursor: pointer; transition: 0.3s; margin: 3px; }
+        .suggestion-btn:hover { background: #3182ce; color: white; }
+        .badge-info { background: #ebf4ff; color: #3182ce; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; margin: 3px; display: inline-block; }
+        .alert-success-custom { background: #f0fff4; border-left: 4px solid #38a169; border-radius: 10px; padding: 15px 20px; color: #276749; font-weight: 500; margin-bottom: 20px; }
+        .alert-error-custom   { background: #fff5f5; border-left: 4px solid #e53e3e; border-radius: 10px; padding: 15px 20px; color: #742a2a; font-weight: 500; margin-bottom: 20px; }
+        .loading { display: none; text-align: center; padding: 30px; }
+        .spinner-border { width: 3.5rem; height: 3.5rem; color: #667eea; }
+        .file-name { margin-top: 10px; font-size: 0.9rem; color: #4a5568; font-weight: 500; }
+        footer { text-align: center; color: #a0aec0; font-size: 0.85rem; margin-top: 20px; padding: 20px; }
     </style>
 </head>
 <body>
+<div class="container py-5">
 
-    <div class="container">
+    <div class="hero">
+        <div class="hero-icon">🤖</div>
         <h1>Universal DataFlow System</h1>
-        
-        <input type="file" id="fileInput" accept=".csv">
-        <button onclick="uploadFile()">Upload & Analyze</button>
+        <p>Automated Data Cleaning, Balancing, Analysis and Visualization Platform</p>
+    </div>
 
-        <div class="stats">
-            <div class="box" style="background-color: #9b59b6;">Initial: <span id="initialRows">-</span></div>
-            <div class="box" style="background-color: #27ae60;">Final: <span id="finalRows">-</span></div>
-            <div class="box" style="background-color: #3498db;">Columns: <span id="cols">-</span></div>
-            <div class="box" style="background-color: #e67e22;">Removed: <span id="removed">-</span></div>
+    <div class="card-custom">
+        <div class="section-title">📂 Upload Your CSV File</div>
+        <form action="/process" method="POST" enctype="multipart/form-data" id="uploadForm">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📊</div>
+                <div><strong>Click to choose a CSV file</strong></div>
+                <div style="color:#a0aec0; font-size:0.9rem; margin-top:5px;">Supports any CSV file — the system handles everything automatically</div>
+                <input type="file" id="fileInput" name="file" accept=".csv" onchange="showFileName(this)">
+            </div>
+            <div class="file-name" id="fileName"></div>
+            <button type="submit" class="btn btn-process" onclick="showLoading()">⚡ Process and Analyze Data</button>
+        </form>
+        <div class="loading" id="loading">
+            <div class="spinner-border" role="status"></div>
+            <div class="mt-3" style="color:#667eea; font-weight:600;">AI is processing your data — this may take a moment for large files...</div>
         </div>
     </div>
 
-    <script>
-        async function uploadFile() {
-            const fileInput = document.getElementById('fileInput');
-            if (fileInput.files.length === 0) {
-                alert("Please select a file first!");
-                return;
-            }
+    {% if message %}
+    <div class="{% if 'Error' in message %}alert-error-custom{% else %}alert-success-custom{% endif %}">
+        {% if 'Error' in message %}❌{% else %}✅{% endif %} {{ message }}
+    </div>
+    {% endif %}
 
-            const formData = new FormData();
-            formData.append("file", fileInput.files[0]);
+    {% if tables %}
+    <div class="row mb-4">
+        <div class="col-md-3"><div class="stat-card stat-purple"><h3>{{ initial_rows }}</h3><p>Initial Rows</p></div></div>
+        <div class="col-md-3"><div class="stat-card stat-green"><h3>{{ final_rows }}</h3><p>Final Rows</p></div></div>
+        <div class="col-md-3"><div class="stat-card stat-blue"><h3>{{ columns | length }}</h3><p>Columns</p></div></div>
+        <div class="col-md-3"><div class="stat-card stat-red"><h3>{{ duplicates }}</h3><p>Duplicates Removed</p></div></div>
+    </div>
 
-            // Sending file to the backend
-            const response = await fetch('/upload', {
-                method: "POST",
-                body: formData
-            });
+    <div class="card-custom">
+        <div class="section-title">🗂 Detected Columns</div>
+        {% for col in columns %}<span class="badge-info">{{ col }}</span>{% endfor %}
+    </div>
 
-            const result = await response.json();
+    <div class="card-custom">
+        <ul class="nav nav-tabs" id="mainTabs">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab">🔧 Preprocessing</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab">📊 Visualizations</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab">📋 Data Preview</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab">⬇️ Downloads</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab">💬 AI Assistant</button></li>
+        </ul>
 
-            if (result.error) {
-                alert("Error: " + result.error);
-            } else {
-                // Updating the UI with results
-                document.getElementById("initialRows").innerText = result.initial_rows;
-                document.getElementById("finalRows").innerText = result.final_rows;
-                document.getElementById("cols").innerText = result.columns.length;
-                document.getElementById("removed").innerText = result.duplicates_removed;
-            }
+        <div class="tab-content">
+
+            <div class="tab-pane fade show active" id="preprocessingTab">
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Steps Applied Automatically:</h5>
+                {% if preprocessing_log %}
+                    {% for log in preprocessing_log %}
+                    <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">✅ {{ log }}</div>
+                    {% endfor %}
+                {% else %}
+                    <div class="log-item">✅ Data was already clean — no issues found.</div>
+                {% endif %}
+                <h5 style="color:#1a1a2e; font-weight:700; margin:25px 0 15px;">AI Preprocessing Report:</h5>
+                <div class="ai-report">{{ ai_response }}</div>
+            </div>
+
+            <div class="tab-pane fade" id="vizTab">
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">AI Visualization Report:</h5>
+                <div class="ai-report mb-4">{{ viz_response }}</div>
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Charts:</h5>
+                <div class="row">
+                    {% for title, chart in charts %}
+                    <div class="col-md-6 mb-4">
+                        <div class="chart-card">
+                            <div class="chart-title">{{ title }}</div>
+                            <img src="{{ chart }}" class="chart-img" alt="{{ title }}">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="dataTab">
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Cleaned Data Preview (First 10 Rows):</h5>
+                <div class="table-wrapper">{{ tables[0] | safe }}</div>
+            </div>
+
+            <div class="tab-pane fade" id="downloadTab">
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:20px;">Download Your Processed Data:</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="download-box">
+                            <h6 style="color:#38a169;">📄 Cleaned CSV</h6>
+                            <p>Original data after full preprocessing. Human readable with original values preserved.</p>
+                            <a href="/download_csv" class="btn-download btn-csv">⬇️ Download CSV</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="download-box">
+                            <h6 style="color:#667eea;">🤖 ML Ready CSV</h6>
+                            <p>Label Encoded and Standard Scaled. Ready for Machine Learning models immediately.</p>
+                            <a href="/download_ml" class="btn-download btn-ml">⬇️ Download ML Ready</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="download-box">
+                            <h6 style="color:#3182ce;">📊 Excel File</h6>
+                            <p>Cleaned data in Excel format for easy viewing and sharing.</p>
+                            <a href="/download_excel" class="btn-download btn-excel">⬇️ Download Excel</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="download-box">
+                            <h6 style="color:#e53e3e;">📑 Full PDF Report</h6>
+                            <p>Professional report with preprocessing and visualization analysis.</p>
+                            <a href="/download_pdf" class="btn-download btn-pdf">⬇️ Download PDF</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="chatTab">
+                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Ask anything about your data:</h5>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:15px;">
+                    <button class="suggestion-btn" onclick="sendSuggestion('What are the column names?')">📋 Columns</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('What is the average of each numeric column?')">📊 Averages</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Were there any missing values?')">❓ Missing Values</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Did you fix any class imbalance?')">⚖️ Imbalance</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Were there any highly correlated columns?')">🔗 Correlation</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('How many duplicates were removed?')">🗑️ Duplicates</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Summarize what was done to my data')">📝 Summary</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('What are the max and min values?')">📈 Max and Min</button>
+                </div>
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-bubble bot">👋 Hello! I have full access to your dataset and all processing steps. Ask me anything about your data in any language!</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask anything about your data..." onkeypress="handleKey(event)">
+                    <button class="btn-send" onclick="sendMessage()">Send ➤</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <footer>Universal DataFlow System &copy; 2026 — Powered by AI and Flask</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showFileName(input) {
+        const name = input.files[0] ? input.files[0].name : '';
+        document.getElementById('fileName').textContent = name ? '📄 Selected: ' + name : '';
+    }
+    function showLoading() {
+        if (document.getElementById('fileInput').files[0]) {
+            document.getElementById('loading').style.display = 'block';
+            document.querySelector('.btn-process').disabled = true;
         }
-    </script>
+    }
+    function handleKey(e) { if (e.key === 'Enter') sendMessage(); }
+    function sendSuggestion(text) {
+        document.getElementById('chatInput').value = text;
+        sendMessage();
+    }
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+        appendMessage(message, 'user');
+        input.value = '';
+        const typing = appendMessage('Thinking...', 'bot');
+        try {
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            const data = await response.json();
+            typing.remove();
+            appendMessage(data.reply, 'bot');
+        } catch {
+            typing.remove();
+            appendMessage('Error. Please try again.', 'bot');
+        }
+    }
+    function appendMessage(text, type) {
+        const container = document.getElementById('chatContainer');
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${type}`;
+        bubble.textContent = text;
+        container.appendChild(bubble);
+        container.scrollTop = container.scrollHeight;
+        return bubble;
+    }
+</script>
 </body>
 </html>
