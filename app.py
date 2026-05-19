@@ -1,10 +1,14 @@
 import os
 import sys
 
-# Crucial: Disable HTTPX proxy detection before any imports
-os.environ["HTTP_PROXY"] = ""
-os.environ["HTTPS_PROXY"] = ""
-os.environ["NO_PROXY"] = "*"
+# Patch httpx to prevent it from even looking for proxies
+import httpx
+def patched_init(self, *args, **kwargs):
+    kwargs.pop('proxies', None)
+    return original_init(self, *args, **kwargs)
+
+original_init = httpx.Client.__init__
+httpx.Client.__init__ = patched_init
 
 import io
 from flask import Flask, render_template, request, jsonify, send_file
@@ -24,7 +28,7 @@ from reportlab.pdfgen import canvas
 app = Flask(__name__)
 CORS(app)
 
-# Initialize Groq client with explicit transport override
+# Initialize Groq client
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
