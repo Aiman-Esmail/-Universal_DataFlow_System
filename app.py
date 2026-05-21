@@ -51,34 +51,6 @@ def clean_text(text):
     return text.strip()
 
 
-def format_report(text):
-    lines = text.split('\n')
-    result = []
-    for line in lines:
-        line = line.strip()
-        if not line:
-            result.append('<br>')
-            continue
-
-        # عناوين الأقسام مثل "1. Overview"
-        if re.match(r'^\d+\.\s+[A-Z]', line):
-            result.append(f'<div class="rpt-heading">{line}</div>')
-
-        # سطور تبدأ بـ "-"
-        elif line.startswith('-'):
-            line = line[1:].strip()
-            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
-            line = highlight_keywords(line)
-            result.append(f'<div class="rpt-bullet">— {line}</div>')
-
-        else:
-            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
-            line = highlight_keywords(line)
-            result.append(f'<p class="rpt-text">{line}</p>')
-
-    return '\n'.join(result)
-
-
 def highlight_keywords(text):
     keywords = [
         'Undersampling', 'Oversampling', 'Missing', 'Duplicate', 'Duplicates',
@@ -96,6 +68,28 @@ def highlight_keywords(text):
     return text
 
 
+def format_report(text):
+    lines = text.split('\n')
+    result = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            result.append('<br>')
+            continue
+        if re.match(r'^\d+\.\s+[A-Z]', line):
+            result.append(f'<div class="rpt-heading">{line}</div>')
+        elif line.startswith('-'):
+            line = line[1:].strip()
+            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
+            line = highlight_keywords(line)
+            result.append(f'<div class="rpt-bullet">— {line}</div>')
+        else:
+            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
+            line = highlight_keywords(line)
+            result.append(f'<p class="rpt-text">{line}</p>')
+    return '\n'.join(result)
+
+
 def fig_to_base64(fig):
     buf = io.BytesIO()
     fig.savefig(buf, format='png', dpi=72, bbox_inches='tight')
@@ -109,6 +103,7 @@ def fig_to_base64(fig):
 def generate_charts(df):
     charts = []
 
+    # 1. Numeric Distributions
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:2]
         if len(numeric_cols) > 0:
@@ -125,6 +120,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
+    # 2. Correlation Heatmap
     try:
         numeric_df = df.select_dtypes(include='number')
         if numeric_df.shape[1] >= 2:
@@ -141,6 +137,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
+    # 3. Boxplot
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:3]
         if len(numeric_cols) > 0:
@@ -154,6 +151,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
+    # 4. Class Distribution
     try:
         cat_cols = df.select_dtypes(include='object').columns[:1]
         for col in cat_cols:
@@ -168,6 +166,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
+    # 5. Missing Values Before Cleaning
     try:
         if processing_summary.get('nulls_before'):
             nulls = pd.Series(processing_summary['nulls_before'])
@@ -178,6 +177,126 @@ def generate_charts(df):
                 ax.set_title('Missing Values Before Cleaning')
                 plt.tight_layout()
                 charts.append(('Missing Values', fig_to_base64(fig)))
+                plt.close('all')
+    except Exception:
+        plt.close('all')
+
+    # 6. Outliers Count per Column
+    try:
+        numeric_df = df.select_dtypes(include='number')
+        if not numeric_df.empty:
+            outlier_counts = {}
+            for col in numeric_df.columns[:10]:
+                Q1 = numeric_df[col].quantile(0.25)
+                Q3 = numeric_df[col].quantile(0.75)
+                IQR = Q3 - Q1
+                outliers = ((numeric_df[col] < (Q1 - 1.5 * IQR)) |
+                            (numeric_df[col] > (Q3 + 1.5 * IQR))).sum()
+                if outliers > 0:
+                    outlier_counts[col] = outliers
+            if outlier_counts:
+                fig, ax = plt.subplots(figsize=(8, 3))
+                pd.Series(outlier_counts).sort_values(ascending=False).plot(
+                    kind='bar', ax=ax, color='darkorange', edgecolor='white'
+                )
+                ax.set_title('Outliers Count per Column')
+                ax.set_ylabel('Number of Outliers')
+                plt.tight_layout()
+                charts.append(('Outliers Count per Column', fig_to_base64(fig)))
+                plt.close('all')
+    except Exception:
+        plt.close('all')
+
+    # 7. Data Types Distribution (Pie)
+    try:
+        dtype_counts = {
+            'Numeric': len(df.select_dtypes(include='number').columns),
+            'Categorical': len(df.select_dtypes(include='object').columns),
+            'Boolean': len(df.select_dtypes(include='bool').columns),
+        }
+        dtype_counts = {k: v for k, v in dtype_counts.items() if v > 0}
+        if dtype_counts:
+            fig, ax = plt.subplots(figsize=(5, 4))
+            colors_list = ['#667eea', '#38a169', '#e53e3e']
+            wedges, texts, autotexts = ax.pie(
+                dtype_counts.values(),
+                labels=dtype_counts.keys(),
+                autopct='%1.1f%%',
+                colors=colors_list[:len(dtype_counts)],
+                startangle=90,
+                wedgeprops={'edgecolor': 'white', 'linewidth': 2}
+            )
+            for text in autotexts:
+                text.set_fontsize(11)
+                text.set_fontweight('bold')
+            ax.set_title('Data Types Distribution')
+            plt.tight_layout()
+            charts.append(('Data Types Distribution', fig_to_base64(fig)))
+            plt.close('all')
+    except Exception:
+        plt.close('all')
+
+    # 8. Scatter Plot (top 2 numeric columns)
+    try:
+        numeric_cols = df.select_dtypes(include='number').columns[:2]
+        if len(numeric_cols) >= 2:
+            sample = df[list(numeric_cols)].sample(min(1000, len(df)), random_state=42)
+            fig, ax = plt.subplots(figsize=(6, 4))
+            ax.scatter(
+                sample[numeric_cols[0]],
+                sample[numeric_cols[1]],
+                alpha=0.4, color='#667eea', edgecolors='none', s=15
+            )
+            ax.set_xlabel(numeric_cols[0])
+            ax.set_ylabel(numeric_cols[1])
+            ax.set_title(f'Scatter: {numeric_cols[0]} vs {numeric_cols[1]}')
+            plt.tight_layout()
+            charts.append((f'Scatter Plot: {numeric_cols[0]} vs {numeric_cols[1]}', fig_to_base64(fig)))
+            plt.close('all')
+    except Exception:
+        plt.close('all')
+
+    # 9. Skewness per Column
+    try:
+        numeric_df = df.select_dtypes(include='number')
+        if not numeric_df.empty:
+            skewness = numeric_df.skew().abs().sort_values(ascending=False).head(10)
+            if not skewness.empty:
+                colors_skew = [
+                    '#e53e3e' if v > 1 else '#d69e2e' if v > 0.5 else '#38a169'
+                    for v in skewness.values
+                ]
+                fig, ax = plt.subplots(figsize=(8, 3))
+                skewness.plot(kind='bar', ax=ax, color=colors_skew, edgecolor='white')
+                ax.set_title('Skewness per Column')
+                ax.set_ylabel('Absolute Skewness')
+                ax.axhline(y=1, color='red', linestyle='--', alpha=0.5, label='High Skew (>1)')
+                ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.5, label='Moderate (>0.5)')
+                ax.legend(fontsize=8)
+                plt.tight_layout()
+                charts.append(('Skewness per Column', fig_to_base64(fig)))
+                plt.close('all')
+    except Exception:
+        plt.close('all')
+
+    # 10. Feature Importance (Variance-Based)
+    try:
+        numeric_df = df.select_dtypes(include='number')
+        if not numeric_df.empty:
+            variance = numeric_df.var().sort_values(ascending=False).head(10)
+            if not variance.empty:
+                norm_variance = (variance / variance.sum() * 100).round(2)
+                fig, ax = plt.subplots(figsize=(8, 3))
+                norm_variance.plot(
+                    kind='barh', ax=ax,
+                    color='#667eea', edgecolor='white'
+                )
+                ax.set_title('Feature Importance (Variance-Based)')
+                ax.set_xlabel('Relative Variance (%)')
+                for i, v in enumerate(norm_variance.values):
+                    ax.text(v + 0.3, i, f'{v:.1f}%', va='center', fontsize=8, color='#1a1a2e')
+                plt.tight_layout()
+                charts.append(('Feature Importance (Variance-Based)', fig_to_base64(fig)))
                 plt.close('all')
     except Exception:
         plt.close('all')
@@ -383,6 +502,11 @@ Explain clearly:
 2. What the correlation heatmap reveals
 3. What the boxplot indicates about outliers
 4. What the class distribution shows
+5. What the outliers count chart reveals
+6. What the data types distribution shows
+7. What the scatter plot indicates
+8. What the skewness chart reveals
+9. What the feature importance chart shows
 """
         try:
             viz_response = client.chat.completions.create(
@@ -598,10 +722,9 @@ def download_pdf():
             story.append(Paragraph("No issues found. Data was already clean.", normal_style))
         story.append(Spacer(1, 15))
 
-        # Strip HTML from reports for PDF
-        import re as re2
-        clean_ai = re2.sub(r'<[^>]+>', '', latest_ai_report)
-        clean_viz = re2.sub(r'<[^>]+>', '', latest_viz_report)
+        # Strip HTML tags for PDF
+        clean_ai = re.sub(r'<[^>]+>', '', latest_ai_report)
+        clean_viz = re.sub(r'<[^>]+>', '', latest_viz_report)
 
         story.append(Paragraph("AI Preprocessing Analysis", heading_style))
         for line in clean_ai.split('\n'):
