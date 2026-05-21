@@ -19,6 +19,8 @@
         .upload-icon { font-size: 3.5rem; margin-bottom: 10px; }
         .btn-process { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 14px 35px; border-radius: 12px; font-size: 1rem; font-weight: 600; width: 100%; margin-top: 15px; transition: 0.3s; cursor: pointer; }
         .btn-process:hover { opacity: 0.9; transform: translateY(-2px); color: white; }
+
+        /* Main Stat Cards */
         .stat-card { border-radius: 14px; padding: 25px; text-align: center; margin-bottom: 15px; color: white; }
         .stat-purple { background: linear-gradient(135deg, #667eea, #764ba2); }
         .stat-green  { background: linear-gradient(135deg, #38a169, #2f855a); }
@@ -26,12 +28,17 @@
         .stat-red    { background: linear-gradient(135deg, #e53e3e, #c53030); }
         .stat-card h3 { font-size: 2.2rem; font-weight: 700; margin: 0; }
         .stat-card p  { margin: 5px 0 0; opacity: 0.85; font-size: 0.9rem; }
+
+        /* Tabs */
         .nav-tabs { border-bottom: 2px solid #e2e8f0; margin-bottom: 25px; }
         .nav-tabs .nav-link { color: #718096; font-weight: 600; border: none; padding: 12px 20px; transition: 0.3s; }
         .nav-tabs .nav-link:hover { color: #667eea; }
         .nav-tabs .nav-link.active { color: #667eea; border-bottom: 3px solid #667eea; background: transparent; }
 
-        /* Report Stat Mini Cards */
+        /* Report Section Title */
+        .report-section-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 8px; padding: 10px 15px; background: #f0f0ff; border-radius: 10px; border-left: 4px solid #667eea; margin: 20px 0 14px; }
+
+        /* Report Mini Stat Cards */
         .report-stat { border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; }
         .report-stat.purple { background: #f0f0ff; border-left: 4px solid #667eea; }
         .report-stat.green  { background: #f0fff4; border-left: 4px solid #38a169; }
@@ -42,11 +49,14 @@
         .report-stat-value { font-size: 1.8rem; font-weight: 800; color: #1a1a2e; line-height: 1; }
         .report-stat-label { font-size: 0.82rem; color: #718096; font-weight: 500; margin-top: 2px; }
 
-        /* Section Headers */
-        .report-section-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 8px; padding: 10px 15px; background: #f0f0ff; border-radius: 10px; border-left: 4px solid #667eea; margin: 20px 0 14px; }
-
-        /* AI Report */
-        .ai-report-text { background: #1a1a2e; color: #e2e8f0; border-radius: 12px; padding: 25px; font-size: 0.93rem; line-height: 1.9; white-space: pre-wrap; }
+        /* AI Report Formatted */
+        .ai-report-box { background: #1a1a2e; border-radius: 12px; padding: 28px 30px; }
+        .rpt-heading { font-size: 1.15rem; font-weight: 800; color: #90cdf4; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2d3748; letter-spacing: 0.3px; }
+        .rpt-heading:first-child { margin-top: 0; }
+        .rpt-text { color: #e2e8f0; font-size: 0.93rem; line-height: 1.85; margin: 6px 0; }
+        .rpt-bullet { color: #cbd5e0; font-size: 0.91rem; line-height: 1.75; margin: 5px 0 5px 12px; padding-left: 8px; border-left: 2px solid #4a5568; }
+        .rpt-number { color: #68d391; font-weight: 800; font-size: 1.02em; }
+        .rpt-keyword { color: #f6ad55; font-weight: 700; }
 
         /* Log Items */
         .log-item { background: #f0fff4; border-left: 4px solid #38a169; padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; color: #276749; }
@@ -140,7 +150,7 @@
 
     {% if tables %}
 
-    <!-- Stats Cards -->
+    <!-- Main Stats -->
     <div class="row mb-4">
         <div class="col-md-3"><div class="stat-card stat-purple"><h3>{{ initial_rows }}</h3><p>Initial Rows</p></div></div>
         <div class="col-md-3"><div class="stat-card stat-green"><h3>{{ final_rows }}</h3><p>Final Rows</p></div></div>
@@ -243,7 +253,9 @@
                 </div>
 
                 <div class="report-section-title">🧠 AI Preprocessing Report</div>
-                <div class="ai-report-text">{{ ai_response }}</div>
+                <div class="ai-report-box">
+                    {{ ai_response | safe }}
+                </div>
             </div>
 
             <!-- Visualization Tab -->
@@ -290,10 +302,12 @@
                 </div>
 
                 <div class="report-section-title">🧠 AI Visualization Report</div>
-                <div class="ai-report-text mb-4">{{ viz_response }}</div>
+                <div class="ai-report-box mb-4">
+                    {{ viz_response | safe }}
+                </div>
 
                 <div class="report-section-title">📊 Generated Charts</div>
-                <div class="row">
+                <div class="row mt-3">
                     {% for title, chart in charts %}
                     <div class="col-md-6 mb-4">
                         <div class="chart-card">

@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import io
 import os
+import re
 import base64
 import matplotlib
 matplotlib.use('Agg')
@@ -43,12 +44,56 @@ def file_too_large(e):
 
 
 def clean_text(text):
-    import re
     text = re.sub(r'\*+', '', text)
     text = re.sub(r'#+\s*', '', text)
     text = re.sub(r'`+', '', text)
     text = re.sub(r'\n{3,}', '\n\n', text)
     return text.strip()
+
+
+def format_report(text):
+    lines = text.split('\n')
+    result = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            result.append('<br>')
+            continue
+
+        # عناوين الأقسام مثل "1. Overview"
+        if re.match(r'^\d+\.\s+[A-Z]', line):
+            result.append(f'<div class="rpt-heading">{line}</div>')
+
+        # سطور تبدأ بـ "-"
+        elif line.startswith('-'):
+            line = line[1:].strip()
+            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
+            line = highlight_keywords(line)
+            result.append(f'<div class="rpt-bullet">— {line}</div>')
+
+        else:
+            line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
+            line = highlight_keywords(line)
+            result.append(f'<p class="rpt-text">{line}</p>')
+
+    return '\n'.join(result)
+
+
+def highlight_keywords(text):
+    keywords = [
+        'Undersampling', 'Oversampling', 'Missing', 'Duplicate', 'Duplicates',
+        'Correlation', 'Imbalance', 'Cleaned', 'Removed', 'Applied', 'Fixed',
+        'Detected', 'Variance', 'Encoding', 'Scaling', 'Median', 'Mode',
+        'Overview', 'Assessment', 'Findings', 'Quality', 'Pipeline'
+    ]
+    for kw in keywords:
+        text = re.sub(
+            rf'\b({kw})\b',
+            r'<span class="rpt-keyword">\1</span>',
+            text,
+            flags=re.IGNORECASE
+        )
+    return text
 
 
 def fig_to_base64(fig):
@@ -191,9 +236,7 @@ def process_dataframe(df):
         if numeric_df.shape[1] >= 2:
             sample_df = numeric_df.sample(min(5000, len(numeric_df)), random_state=42)
             corr_matrix = sample_df.corr().abs()
-            upper = corr_matrix.where(
-                np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
-            )
+            upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
             high_corr = [
                 (col, row, round(upper.loc[row, col], 2))
                 for col in upper.columns
@@ -242,12 +285,8 @@ def process_dataframe(df):
                         df = pd.concat([majority, minority_upsampled])
                         method = "Oversampling"
                     df = df.sample(frac=1, random_state=42).reset_index(drop=True)
-                    imbalance_fixed.append(
-                        f"Column '{col}': applied {method}, final rows: {len(df)}"
-                    )
-                    log.append(
-                        f"Column '{col}': imbalance ratio {ratio:.2f}, applied {method}"
-                    )
+                    imbalance_fixed.append(f"Column '{col}': applied {method}, final rows: {len(df)}")
+                    log.append(f"Column '{col}': imbalance ratio {ratio:.2f}, applied {method}")
     except Exception:
         pass
 
@@ -302,7 +341,6 @@ def process_data():
 
         real_stats = df_cleaned.describe(include='all').to_string()
 
-        # AI Preprocessing Report
         preprocessing_prompt = f"""
 Write a professional data preprocessing report.
 Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
@@ -324,20 +362,16 @@ Statistics after cleaning:
         try:
             response = client.chat.completions.create(
                 messages=[
-                    {
-                        "role": "system",
-                        "content": "You are a professional Data Analyst. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or any markdown. Use numbered sections and plain paragraphs only."
-                    },
+                    {"role": "system", "content": "You are a professional Data Analyst. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or any markdown. Use numbered sections and plain paragraphs only."},
                     {"role": "user", "content": preprocessing_prompt}
                 ],
                 model="llama-3.1-8b-instant",
                 timeout=30,
             )
-            latest_ai_report = clean_text(response.choices[0].message.content)
+            latest_ai_report = format_report(clean_text(response.choices[0].message.content))
         except Exception:
-            latest_ai_report = "Data was processed successfully. AI report generation timed out."
+            latest_ai_report = format_report("Data was processed successfully. AI report generation timed out.")
 
-        # AI Visualization Report
         viz_prompt = f"""
 Write a professional data visualization report explaining what the charts show.
 Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
@@ -353,18 +387,15 @@ Explain clearly:
         try:
             viz_response = client.chat.completions.create(
                 messages=[
-                    {
-                        "role": "system",
-                        "content": "You are a Data Visualization Expert. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or markdown. Use numbered sections and plain paragraphs only."
-                    },
+                    {"role": "system", "content": "You are a Data Visualization Expert. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or markdown. Use numbered sections and plain paragraphs only."},
                     {"role": "user", "content": viz_prompt}
                 ],
                 model="llama-3.1-8b-instant",
                 timeout=30,
             )
-            latest_viz_report = clean_text(viz_response.choices[0].message.content)
+            latest_viz_report = format_report(clean_text(viz_response.choices[0].message.content))
         except Exception:
-            latest_viz_report = "Visualization report generation timed out. Charts are available below."
+            latest_viz_report = format_report("Visualization report generation timed out. Charts are available below.")
 
         charts = generate_charts(df_cleaned)
         preview_table = df_cleaned.head(10).to_html(
@@ -550,9 +581,7 @@ def download_pdf():
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                colors.white, colors.HexColor('#f7fafc')
-            ]),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('ROWHEIGHT', (0, 0), (-1, -1), 25),
@@ -569,14 +598,19 @@ def download_pdf():
             story.append(Paragraph("No issues found. Data was already clean.", normal_style))
         story.append(Spacer(1, 15))
 
+        # Strip HTML from reports for PDF
+        import re as re2
+        clean_ai = re2.sub(r'<[^>]+>', '', latest_ai_report)
+        clean_viz = re2.sub(r'<[^>]+>', '', latest_viz_report)
+
         story.append(Paragraph("AI Preprocessing Analysis", heading_style))
-        for line in latest_ai_report.split('\n'):
+        for line in clean_ai.split('\n'):
             if line.strip():
                 story.append(Paragraph(line.strip(), normal_style))
         story.append(Spacer(1, 15))
 
         story.append(Paragraph("AI Visualization Analysis", heading_style))
-        for line in latest_viz_report.split('\n'):
+        for line in clean_viz.split('\n'):
             if line.strip():
                 story.append(Paragraph(line.strip(), normal_style))
         story.append(Spacer(1, 15))
@@ -588,8 +622,7 @@ def download_pdf():
         table_data = [[str(c) for c in stats_df.columns]]
         for _, row in stats_df.iterrows():
             table_data.append([
-                str(round(v, 2)) if isinstance(v, float) else str(v)
-                for v in row
+                str(round(v, 2)) if isinstance(v, float) else str(v) for v in row
             ])
         col_width = 6.5 * inch / max_cols
         t = Table(table_data, colWidths=[col_width] * max_cols)
@@ -599,9 +632,7 @@ def download_pdf():
             ('FONTSIZE', (0, 0), (-1, -1), 7),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                colors.white, colors.HexColor('#f7fafc')
-            ]),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ]))
         story.append(t)
