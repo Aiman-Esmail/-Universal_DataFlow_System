@@ -15,7 +15,7 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.utils import resample
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 from reportlab.lib import colors
 from reportlab.lib.units import inch
 
@@ -236,7 +236,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 8. Scatter Plot (top 2 numeric columns)
+    # 8. Scatter Plot
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:2]
         if len(numeric_cols) >= 2:
@@ -270,7 +270,7 @@ def generate_charts(df):
                 skewness.plot(kind='bar', ax=ax, color=colors_skew, edgecolor='white')
                 ax.set_title('Skewness per Column')
                 ax.set_ylabel('Absolute Skewness')
-                ax.axhline(y=1, color='red', linestyle='--', alpha=0.5, label='High Skew (>1)')
+                ax.axhline(y=1, color='red', linestyle='--', alpha=0.5, label='High (>1)')
                 ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.5, label='Moderate (>0.5)')
                 ax.legend(fontsize=8)
                 plt.tight_layout()
@@ -287,10 +287,7 @@ def generate_charts(df):
             if not variance.empty:
                 norm_variance = (variance / variance.sum() * 100).round(2)
                 fig, ax = plt.subplots(figsize=(8, 3))
-                norm_variance.plot(
-                    kind='barh', ax=ax,
-                    color='#667eea', edgecolor='white'
-                )
+                norm_variance.plot(kind='barh', ax=ax, color='#667eea', edgecolor='white')
                 ax.set_title('Feature Importance (Variance-Based)')
                 ax.set_xlabel('Relative Variance (%)')
                 for i, v in enumerate(norm_variance.values):
@@ -664,30 +661,81 @@ def download_pdf():
 
         title_style = ParagraphStyle(
             'CustomTitle', parent=styles['Title'],
-            fontSize=20, spaceAfter=20,
-            textColor=colors.HexColor('#1a1a2e')
+            fontSize=22, spaceAfter=6,
+            textColor=colors.HexColor('#1a1a2e'),
+            fontName='Helvetica-Bold',
+        )
+        subtitle_style = ParagraphStyle(
+            'SubTitle', parent=styles['Normal'],
+            fontSize=12, spaceAfter=20,
+            textColor=colors.HexColor('#667eea'),
+            fontName='Helvetica',
         )
         heading_style = ParagraphStyle(
             'CustomHeading', parent=styles['Heading1'],
-            fontSize=14, spaceBefore=15, spaceAfter=8,
-            textColor=colors.HexColor('#667eea')
+            fontSize=15, spaceBefore=18, spaceAfter=10,
+            textColor=colors.HexColor('#667eea'),
+            fontName='Helvetica-Bold',
+        )
+        section_style = ParagraphStyle(
+            'SectionStyle', parent=styles['Normal'],
+            fontSize=12, spaceBefore=14, spaceAfter=6,
+            textColor=colors.HexColor('#38a169'),
+            fontName='Helvetica-Bold',
         )
         normal_style = ParagraphStyle(
             'CustomNormal', parent=styles['Normal'],
-            fontSize=10, spaceAfter=6, leading=16
+            fontSize=10, spaceAfter=6, leading=16,
+            textColor=colors.HexColor('#2d3748'),
+        )
+        bullet_style = ParagraphStyle(
+            'BulletStyle', parent=styles['Normal'],
+            fontSize=9.5, spaceAfter=4, leading=15,
+            textColor=colors.HexColor('#4a5568'),
+            leftIndent=20,
         )
         log_style = ParagraphStyle(
             'LogStyle', parent=styles['Normal'],
-            fontSize=9, spaceAfter=4, leftIndent=20,
-            textColor=colors.HexColor('#2d3748')
+            fontSize=9, spaceAfter=5, leftIndent=20,
+            textColor=colors.HexColor('#276749'),
+            leading=14,
         )
 
-        story = []
-        story.append(Paragraph("Universal DataFlow System", title_style))
-        story.append(Paragraph("Automated Data Processing Report", styles['Heading2']))
-        story.append(Spacer(1, 20))
+        def add_report_to_story(story, report_text):
+            for line in report_text.split('\n'):
+                line = line.strip()
+                if not line:
+                    story.append(Spacer(1, 4))
+                    continue
+                if re.match(r'^\d+\.\s+[A-Z]', line):
+                    story.append(Paragraph(line, section_style))
+                elif line.startswith('-') or line.startswith('—'):
+                    clean_line = line.lstrip('-—').strip()
+                    story.append(Paragraph(f'• {clean_line}', bullet_style))
+                else:
+                    highlighted = re.sub(
+                        r'\b(\d[\d,\.]+)\b',
+                        r'<font color="#3182ce"><b>\1</b></font>',
+                        line
+                    )
+                    try:
+                        story.append(Paragraph(highlighted, normal_style))
+                    except Exception:
+                        story.append(Paragraph(line, normal_style))
 
-        story.append(Paragraph("Processing Summary", heading_style))
+        story = []
+
+        # Title
+        story.append(Paragraph("Universal DataFlow System", title_style))
+        story.append(Paragraph("Automated Data Processing Report", subtitle_style))
+        story.append(HRFlowable(
+            width="100%", thickness=2,
+            color=colors.HexColor('#667eea'),
+            spaceAfter=15
+        ))
+
+        # Processing Summary
+        story.append(Paragraph("📊 Processing Summary", heading_style))
         summary_data = [
             ['Metric', 'Value'],
             ['Initial Rows', str(processing_summary.get('initial_rows', 'N/A'))],
@@ -702,43 +750,65 @@ def download_pdf():
         summary_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#667eea')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
+            ('FONTSIZE', (0, 1), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f0fff4')]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('ROWHEIGHT', (0, 0), (-1, -1), 25),
+            ('ROWHEIGHT', (0, 0), (-1, -1), 28),
+            ('TEXTCOLOR', (0, 1), (0, -1), colors.HexColor('#4a5568')),
+            ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#38a169')),
+            ('FONTNAME', (1, 1), (1, -1), 'Helvetica-Bold'),
         ]))
         story.append(summary_table)
         story.append(Spacer(1, 20))
 
-        story.append(Paragraph("Processing Steps Applied", heading_style))
+        # Processing Steps
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
+        story.append(Paragraph("🔧 Processing Steps Applied", heading_style))
         log = processing_summary.get('log', [])
         if log:
             for i, step in enumerate(log, 1):
-                story.append(Paragraph(f"{i}. {step}", log_style))
+                if 'duplicate' in step.lower():
+                    step_color = '#e53e3e'
+                elif 'imbalance' in step.lower() or 'sampling' in step.lower():
+                    step_color = '#d69e2e'
+                elif 'correlation' in step.lower() or 'variance' in step.lower():
+                    step_color = '#3182ce'
+                elif 'missing' in step.lower() or 'filled' in step.lower():
+                    step_color = '#667eea'
+                else:
+                    step_color = '#38a169'
+                step_style = ParagraphStyle(
+                    f'Step{i}', parent=styles['Normal'],
+                    fontSize=9.5, spaceAfter=5, leading=14,
+                    textColor=colors.HexColor(step_color),
+                    leftIndent=15,
+                )
+                story.append(Paragraph(f"{i}. {step}", step_style))
         else:
-            story.append(Paragraph("No issues found. Data was already clean.", normal_style))
+            story.append(Paragraph("No issues found. Data was already clean.", log_style))
         story.append(Spacer(1, 15))
 
-        # Strip HTML tags for PDF
+        # AI Preprocessing Analysis
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
+        story.append(Paragraph("🧠 AI Preprocessing Analysis", heading_style))
         clean_ai = re.sub(r'<[^>]+>', '', latest_ai_report)
+        add_report_to_story(story, clean_ai)
+        story.append(Spacer(1, 15))
+
+        # AI Visualization Analysis
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
+        story.append(Paragraph("📊 AI Visualization Analysis", heading_style))
         clean_viz = re.sub(r'<[^>]+>', '', latest_viz_report)
-
-        story.append(Paragraph("AI Preprocessing Analysis", heading_style))
-        for line in clean_ai.split('\n'):
-            if line.strip():
-                story.append(Paragraph(line.strip(), normal_style))
+        add_report_to_story(story, clean_viz)
         story.append(Spacer(1, 15))
 
-        story.append(Paragraph("AI Visualization Analysis", heading_style))
-        for line in clean_viz.split('\n'):
-            if line.strip():
-                story.append(Paragraph(line.strip(), normal_style))
-        story.append(Spacer(1, 15))
-
-        story.append(Paragraph("Data Statistics After Cleaning", heading_style))
+        # Data Statistics
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
+        story.append(Paragraph("📈 Data Statistics After Cleaning", heading_style))
         stats_df = df_cleaned.describe(include='all').reset_index()
         max_cols = min(len(stats_df.columns), 7)
         stats_df = stats_df.iloc[:, :max_cols]
@@ -752,13 +822,30 @@ def download_pdf():
         t.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#667eea')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('FONTSIZE', (0, 0), (-1, -1), 7.5),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('ROWHEIGHT', (0, 0), (-1, -1), 18),
+            ('TEXTCOLOR', (0, 1), (0, -1), colors.HexColor('#667eea')),
+            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
         ]))
         story.append(t)
+        story.append(Spacer(1, 20))
+
+        # Footer
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=8))
+        footer_style = ParagraphStyle(
+            'Footer', parent=styles['Normal'],
+            fontSize=8, textColor=colors.HexColor('#a0aec0'),
+            alignment=1,
+        )
+        story.append(Paragraph(
+            "Universal DataFlow System © 2026 — Powered by AI and Flask — Aiman Esmail",
+            footer_style
+        ))
 
         doc.build(story)
         output.seek(0)
