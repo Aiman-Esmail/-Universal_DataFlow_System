@@ -30,16 +30,42 @@
         .nav-tabs .nav-link { color: #718096; font-weight: 600; border: none; padding: 12px 20px; transition: 0.3s; }
         .nav-tabs .nav-link:hover { color: #667eea; }
         .nav-tabs .nav-link.active { color: #667eea; border-bottom: 3px solid #667eea; background: transparent; }
-        .ai-report { background: #1a1a2e; color: #e2e8f0; border-radius: 12px; padding: 25px; font-size: 0.95rem; line-height: 1.9; white-space: pre-wrap; }
+
+        /* Report Stat Mini Cards */
+        .report-stat { border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; }
+        .report-stat.purple { background: #f0f0ff; border-left: 4px solid #667eea; }
+        .report-stat.green  { background: #f0fff4; border-left: 4px solid #38a169; }
+        .report-stat.blue   { background: #ebf8ff; border-left: 4px solid #3182ce; }
+        .report-stat.red    { background: #fff5f5; border-left: 4px solid #e53e3e; }
+        .report-stat.orange { background: #fffbeb; border-left: 4px solid #d69e2e; }
+        .report-stat-icon  { font-size: 2rem; }
+        .report-stat-value { font-size: 1.8rem; font-weight: 800; color: #1a1a2e; line-height: 1; }
+        .report-stat-label { font-size: 0.82rem; color: #718096; font-weight: 500; margin-top: 2px; }
+
+        /* Section Headers */
+        .report-section-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 8px; padding: 10px 15px; background: #f0f0ff; border-radius: 10px; border-left: 4px solid #667eea; margin: 20px 0 14px; }
+
+        /* AI Report */
+        .ai-report-text { background: #1a1a2e; color: #e2e8f0; border-radius: 12px; padding: 25px; font-size: 0.93rem; line-height: 1.9; white-space: pre-wrap; }
+
+        /* Log Items */
         .log-item { background: #f0fff4; border-left: 4px solid #38a169; padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; color: #276749; }
         .log-item.warning { background: #fffbeb; border-left-color: #d69e2e; color: #744210; }
+
+        /* Table */
         .table-wrapper { overflow-x: auto; border-radius: 10px; }
         .table { font-size: 0.88rem; }
         .table thead th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px; }
-        .chart-card { background: white; border-radius: 14px; padding: 15px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; }
-        .chart-title { font-weight: 600; color: #1a1a2e; text-align: center; margin-bottom: 10px; }
+        .table tbody tr:hover { background: #f7fafc; }
+
+        /* Charts */
+        .chart-card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; border-top: 4px solid #667eea; }
+        .chart-title { font-weight: 700; color: #1a1a2e; font-size: 1rem; margin-bottom: 4px; }
+        .chart-subtitle { font-size: 0.82rem; color: #718096; margin-bottom: 12px; }
         .chart-img { border-radius: 10px; width: 100%; transition: 0.3s; }
         .chart-img:hover { transform: scale(1.02); }
+
+        /* Downloads */
         .btn-download { color: white; border: none; padding: 12px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; text-decoration: none; display: inline-block; margin: 5px; transition: 0.3s; }
         .btn-csv   { background: linear-gradient(135deg, #38a169, #2f855a); }
         .btn-ml    { background: linear-gradient(135deg, #667eea, #764ba2); }
@@ -49,10 +75,12 @@
         .download-box { background: #f7fafc; border-radius: 12px; padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
         .download-box h6 { font-weight: 700; margin-bottom: 6px; }
         .download-box p { font-size: 0.88rem; color: #718096; margin: 0 0 12px; }
+
+        /* Chat */
         .chat-container { height: 400px; overflow-y: auto; background: #f7fafc; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid #e2e8f0; }
         .chat-bubble { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.6; word-wrap: break-word; }
         .chat-bubble.user { background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
-        .chat-bubble.bot { background: #1a1a2e; color: #e2e8f0; margin-right: auto; border-bottom-left-radius: 4px; }
+        .chat-bubble.bot  { background: #1a1a2e; color: #e2e8f0; margin-right: auto; border-bottom-left-radius: 4px; }
         .chat-input-area { display: flex; gap: 10px; }
         .chat-input { flex: 1; border-radius: 10px; border: 1.5px solid #cbd5e0; padding: 12px 16px; font-size: 0.95rem; outline: none; transition: 0.3s; }
         .chat-input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
@@ -61,7 +89,7 @@
         .suggestion-btn:hover { background: #3182ce; color: white; }
         .badge-info { background: #ebf4ff; color: #3182ce; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; margin: 3px; display: inline-block; }
         .alert-success-custom { background: #f0fff4; border-left: 4px solid #38a169; border-radius: 10px; padding: 15px 20px; color: #276749; font-weight: 500; margin-bottom: 20px; }
-        .alert-error-custom { background: #fff5f5; border-left: 4px solid #e53e3e; border-radius: 10px; padding: 15px 20px; color: #742a2a; font-weight: 500; margin-bottom: 20px; }
+        .alert-error-custom   { background: #fff5f5; border-left: 4px solid #e53e3e; border-radius: 10px; padding: 15px 20px; color: #742a2a; font-weight: 500; margin-bottom: 20px; }
         .loading { display: none; text-align: center; padding: 30px; }
         .spinner-border { width: 3.5rem; height: 3.5rem; color: #667eea; }
         .file-name { margin-top: 10px; font-size: 0.9rem; color: #4a5568; font-weight: 500; }
@@ -112,7 +140,7 @@
 
     {% if tables %}
 
-    <!-- Stats -->
+    <!-- Stats Cards -->
     <div class="row mb-4">
         <div class="col-md-3"><div class="stat-card stat-purple"><h3>{{ initial_rows }}</h3><p>Initial Rows</p></div></div>
         <div class="col-md-3"><div class="stat-card stat-green"><h3>{{ final_rows }}</h3><p>Final Rows</p></div></div>
@@ -129,51 +157,161 @@
     <!-- Tabs -->
     <div class="card-custom">
         <ul class="nav nav-tabs" id="mainTabs">
-            <li class="nav-item">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab">🔧 Preprocessing</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab">📊 Visualizations</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab">📋 Data Preview</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab">⬇️ Downloads</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab">💬 AI Assistant</button>
-            </li>
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab">🔧 Preprocessing</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab">📊 Visualizations</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab">📋 Data Preview</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab">⬇️ Downloads</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab">💬 AI Assistant</button></li>
         </ul>
 
         <div class="tab-content">
 
             <!-- Preprocessing Tab -->
             <div class="tab-pane fade show active" id="preprocessingTab">
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Steps Applied Automatically:</h5>
-                {% if preprocessing_log %}
-                    {% for log in preprocessing_log %}
-                    <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">
-                        ✅ {{ log }}
+
+                <div class="report-section-title">📊 Processing Summary</div>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <div class="report-stat purple">
+                            <div class="report-stat-icon">📥</div>
+                            <div>
+                                <div class="report-stat-value">{{ initial_rows }}</div>
+                                <div class="report-stat-label">Initial Rows</div>
+                            </div>
+                        </div>
                     </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="log-item">✅ Data was already clean — no issues found.</div>
-                {% endif %}
-                <h5 style="color:#1a1a2e; font-weight:700; margin:25px 0 15px;">AI Preprocessing Report:</h5>
-                <div class="ai-report">{{ ai_response }}</div>
+                    <div class="col-md-4">
+                        <div class="report-stat green">
+                            <div class="report-stat-icon">✅</div>
+                            <div>
+                                <div class="report-stat-value">{{ final_rows }}</div>
+                                <div class="report-stat-label">Final Rows After Cleaning</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="report-stat red">
+                            <div class="report-stat-icon">🗑️</div>
+                            <div>
+                                <div class="report-stat-value">{{ duplicates }}</div>
+                                <div class="report-stat-label">Duplicates Removed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="report-stat blue">
+                            <div class="report-stat-icon">📋</div>
+                            <div>
+                                <div class="report-stat-value">{{ columns | length }}</div>
+                                <div class="report-stat-label">Total Columns</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="report-stat orange">
+                            <div class="report-stat-icon">⚖️</div>
+                            <div>
+                                <div class="report-stat-value">Auto</div>
+                                <div class="report-stat-label">Imbalance Handled</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="report-stat green">
+                            <div class="report-stat-icon">🤖</div>
+                            <div>
+                                <div class="report-stat-value">AI</div>
+                                <div class="report-stat-label">Report Generated</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section-title">🔧 Steps Applied Automatically</div>
+                <div class="mb-4">
+                    {% if preprocessing_log %}
+                        {% for log in preprocessing_log %}
+                        <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">
+                            ✅ {{ log }}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="log-item">✅ Data was already clean — no issues found.</div>
+                    {% endif %}
+                </div>
+
+                <div class="report-section-title">🧠 AI Preprocessing Report</div>
+                <div class="ai-report-text">{{ ai_response }}</div>
             </div>
 
             <!-- Visualization Tab -->
             <div class="tab-pane fade" id="vizTab">
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">AI Visualization Report:</h5>
-                <div class="ai-report mb-4">{{ viz_response }}</div>
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Charts:</h5>
+
+                <div class="report-section-title">📈 Visualization Overview</div>
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="report-stat purple">
+                            <div class="report-stat-icon">📊</div>
+                            <div>
+                                <div class="report-stat-value">{{ charts | length }}</div>
+                                <div class="report-stat-label">Charts Generated</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="report-stat blue">
+                            <div class="report-stat-icon">🔥</div>
+                            <div>
+                                <div class="report-stat-value">1</div>
+                                <div class="report-stat-label">Correlation Heatmap</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="report-stat green">
+                            <div class="report-stat-icon">📦</div>
+                            <div>
+                                <div class="report-stat-value">1</div>
+                                <div class="report-stat-label">Boxplot Analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="report-stat orange">
+                            <div class="report-stat-icon">🎯</div>
+                            <div>
+                                <div class="report-stat-value">Auto</div>
+                                <div class="report-stat-label">AI Insights</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-section-title">🧠 AI Visualization Report</div>
+                <div class="ai-report-text mb-4">{{ viz_response }}</div>
+
+                <div class="report-section-title">📊 Generated Charts</div>
                 <div class="row">
                     {% for title, chart in charts %}
                     <div class="col-md-6 mb-4">
                         <div class="chart-card">
-                            <div class="chart-title">{{ title }}</div>
+                            <div class="chart-title">
+                                {% if 'Distribution' in title %}📊
+                                {% elif 'Heatmap' in title %}🔥
+                                {% elif 'Boxplot' in title %}📦
+                                {% elif 'Class' in title %}🎯
+                                {% else %}📈{% endif %}
+                                {{ title }}
+                            </div>
+                            <div class="chart-subtitle">
+                                {% if 'Distribution' in title %}Frequency distribution of numeric features
+                                {% elif 'Heatmap' in title %}Correlation strength between all features
+                                {% elif 'Boxplot' in title %}Outlier detection across numeric columns
+                                {% elif 'Missing' in title %}Missing values count before cleaning
+                                {% else %}Statistical analysis{% endif %}
+                            </div>
                             <img src="{{ chart }}" class="chart-img" alt="{{ title }}">
                         </div>
                     </div>
@@ -183,14 +321,14 @@
 
             <!-- Data Preview Tab -->
             <div class="tab-pane fade" id="dataTab">
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Cleaned Data Preview (First 10 Rows):</h5>
-                <div class="table-wrapper">{{ tables[0] | safe }}</div>
+                <div class="report-section-title">📋 Cleaned Data Preview — First 10 Rows</div>
+                <div class="table-wrapper mt-3">{{ tables[0] | safe }}</div>
             </div>
 
             <!-- Downloads Tab -->
             <div class="tab-pane fade" id="downloadTab">
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:20px;">Download Your Processed Data:</h5>
-                <div class="row">
+                <div class="report-section-title">⬇️ Download Your Processed Data</div>
+                <div class="row mt-3">
                     <div class="col-md-6">
                         <div class="download-box">
                             <h6 style="color:#38a169;">📄 Cleaned CSV</h6>
@@ -224,8 +362,8 @@
 
             <!-- Chat Tab -->
             <div class="tab-pane fade" id="chatTab">
-                <h5 style="color:#1a1a2e; font-weight:700; margin-bottom:15px;">Ask anything about your data:</h5>
-                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:15px;">
+                <div class="report-section-title">💬 Ask Anything About Your Data</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin:15px 0;">
                     <button class="suggestion-btn" onclick="sendSuggestion('What are the column names?')">📋 Columns</button>
                     <button class="suggestion-btn" onclick="sendSuggestion('What is the average of each numeric column?')">📊 Averages</button>
                     <button class="suggestion-btn" onclick="sendSuggestion('Were there any missing values?')">❓ Missing Values</button>
@@ -262,7 +400,6 @@
         document.getElementById('fileName').textContent = name ? '📄 Selected: ' + name : '';
     }
 
-    // Fix: show loading AFTER form submits
     document.getElementById('uploadForm').addEventListener('submit', function(e) {
         const fileInput = document.getElementById('fileInput');
         if (!fileInput.files[0]) {
@@ -275,9 +412,7 @@
         document.getElementById('processBtn').textContent = 'Processing...';
     });
 
-    function handleKey(e) {
-        if (e.key === 'Enter') sendMessage();
-    }
+    function handleKey(e) { if (e.key === 'Enter') sendMessage(); }
 
     function sendSuggestion(text) {
         document.getElementById('chatInput').value = text;
