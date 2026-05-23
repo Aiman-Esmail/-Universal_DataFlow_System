@@ -878,7 +878,7 @@ def download_pdf():
             grade_label = quality_scores.get('grade_label', '')
 
             overall_data = [
-                ['Overall Data Quality Score', f"{overall}%  |  Grade: {grade}  |  {grade_label}']
+                ['Overall Data Quality Score', str(overall) + '%  |  Grade: ' + str(grade) + '  |  ' + str(grade_label)],
             ]
             overall_table = Table(overall_data, colWidths=[2.5*inch, 4*inch])
             overall_table.setStyle(TableStyle([
