@@ -142,6 +142,7 @@
 <div class="lang-toggle">
     <button class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
     <button class="lang-btn" id="btnAr" onclick="setLang('ar')">عر</button>
+    <button class="lang-btn" id="btnDe" onclick="setLang('de')">DE</button>
 </div>
 
 <div class="container py-5">
@@ -149,8 +150,8 @@
     <!-- Hero -->
     <div class="hero">
         <div class="hero-icon">🤖</div>
-        <h1 data-en="Universal DataFlow System" data-ar="نظام يونيفرسال داتافلو">Universal DataFlow System</h1>
-        <p data-en="Automated Data Cleaning, Balancing, Analysis and Visualization Platform"
+        <h1 data-en="Universal DataFlow System" data-de="Universal DataFlow System" data-ar="نظام يونيفرسال داتافلو">Universal DataFlow System</h1>
+        <p data-en="Automated Data Cleaning, Balancing, Analysis and Visualization Platform" data-de="Automatisierte Datenbereinigung, -analyse und -visualisierungsplattform"
            data-ar="منصة تنظيف وتحليل وتصور البيانات بشكل تلقائي">
             Automated Data Cleaning, Balancing, Analysis and Visualization Platform
         </p>
@@ -158,13 +159,13 @@
 
     <!-- Upload -->
     <div class="card-custom">
-        <div class="section-title" data-en="📂 Upload Your CSV File" data-ar="📂 ارفع ملف CSV">📂 Upload Your CSV File</div>
+        <div class="section-title" data-en="📂 Upload Your CSV File" data-de="📂 CSV-Datei hochladen" data-ar="📂 ارفع ملف CSV">📂 Upload Your CSV File</div>
         <form action="/process" method="POST" enctype="multipart/form-data" id="uploadForm">
             <div class="upload-area" onclick="document.getElementById('fileInput').click()">
                 <div class="upload-icon">📊</div>
-                <div><strong data-en="Click to choose a CSV file" data-ar="اضغط لاختيار ملف CSV">Click to choose a CSV file</strong></div>
+                <div><strong data-en="Click to choose a CSV file" data-de="Klicken Sie, um eine CSV-Datei auszuwählen" data-ar="اضغط لاختيار ملف CSV">Click to choose a CSV file</strong></div>
                 <div style="color:#a0aec0; font-size:0.9rem; margin-top:5px;"
-                     data-en="Supports any CSV file — the system handles everything automatically"
+                     data-en="Supports any CSV file — the system handles everything automatically" data-de="Unterstützt jede CSV-Datei — das System erledigt alles automatisch"
                      data-ar="يدعم أي ملف CSV — النظام يعالج كل شيء تلقائياً">
                     Supports any CSV file — the system handles everything automatically
                 </div>
@@ -172,14 +173,14 @@
             </div>
             <div class="file-name" id="fileName"></div>
             <button type="submit" class="btn btn-process" id="processBtn"
-                    data-en="⚡ Process and Analyze Data" data-ar="⚡ معالجة وتحليل البيانات">
+                    data-en="⚡ Process and Analyze Data" data-de="⚡ Daten verarbeiten und analysieren" data-ar="⚡ معالجة وتحليل البيانات">
                 ⚡ Process and Analyze Data
             </button>
         </form>
         <div class="loading" id="loading">
             <div class="spinner-border" role="status"></div>
             <div class="mt-3" style="color:#667eea; font-weight:600;"
-                 data-en="AI is processing your data — this may take a moment for large files..."
+                 data-en="AI is processing your data — this may take a moment for large files..." data-de="KI verarbeitet Ihre Daten — dies kann bei großen Dateien einen Moment dauern..."
                  data-ar="الذكاء الاصطناعي يعالج بياناتك — قد يستغرق الأمر لحظة للملفات الكبيرة...">
                 AI is processing your data — this may take a moment for large files...
             </div>
@@ -199,7 +200,7 @@
     {% if processing_time %}
     <div class="text-center mb-3">
         <span class="time-badge">
-            ⏱️ <span data-en="Processing Time:" data-ar="وقت المعالجة:">Processing Time:</span>
+            ⏱️ <span data-en="Processing Time:" data-de="Verarbeitungszeit:" data-ar="وقت المعالجة:">Processing Time:</span>
             <strong>{{ processing_time }}s</strong>
         </span>
     </div>
@@ -210,25 +211,25 @@
         <div class="col-md-3">
             <div class="stat-card stat-purple">
                 <h3>{{ initial_rows }}</h3>
-                <p data-en="Initial Rows" data-ar="الصفوف الأولية">Initial Rows</p>
+                <p data-en="Initial Rows" data-de="Anfangszeilen" data-ar="الصفوف الأولية">Initial Rows</p>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stat-card stat-green">
                 <h3>{{ final_rows }}</h3>
-                <p data-en="Final Rows" data-ar="الصفوف النهائية">Final Rows</p>
+                <p data-en="Final Rows" data-de="Endzeilen" data-ar="الصفوف النهائية">Final Rows</p>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stat-card stat-blue">
                 <h3>{{ columns | length }}</h3>
-                <p data-en="Columns" data-ar="الأعمدة">Columns</p>
+                <p data-en="Columns" data-de="Spalten" data-ar="الأعمدة">Columns</p>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stat-card stat-red">
                 <h3>{{ duplicates }}</h3>
-                <p data-en="Duplicates Removed" data-ar="التكرارات المحذوفة">Duplicates Removed</p>
+                <p data-en="Duplicates Removed" data-de="Duplikate entfernt" data-ar="التكرارات المحذوفة">Duplicates Removed</p>
             </div>
         </div>
     </div>
@@ -237,13 +238,13 @@
     {% if quality_scores %}
     <div class="quality-section">
         <div class="quality-title">
-            🎯 <span data-en="Data Quality Improvement Report" data-ar="تقرير تحسين جودة البيانات">Data Quality Improvement Report</span>
+            🎯 <span data-en="Data Quality Improvement Report" data-de="Datenqualitäts-Verbesserungsbericht" data-ar="تقرير تحسين جودة البيانات">Data Quality Improvement Report</span>
         </div>
         <div class="row">
             <div class="col-md-3">
                 <div class="overall-score-box">
                     <div class="overall-score-number">{{ quality_scores.overall_score }}%</div>
-                    <div class="overall-score-label" data-en="Overall Data Quality Score" data-ar="النتيجة الإجمالية لجودة البيانات">Overall Data Quality Score</div>
+                    <div class="overall-score-label" data-en="Overall Data Quality Score" data-de="Gesamtqualitätsbewertung" data-ar="النتيجة الإجمالية لجودة البيانات">Overall Data Quality Score</div>
                     <div class="grade-badge">{{ quality_scores.grade }}</div>
                     <div style="color:rgba(255,255,255,0.8); font-size:0.85rem; margin-top:6px;">{{ quality_scores.grade_label }}</div>
                 </div>
@@ -252,29 +253,29 @@
 
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">❓ <span data-en="Missing Values" data-ar="القيم المفقودة">Missing Values</span></div>
+                        <div class="quality-card-name">❓ <span data-en="Missing Values" data-de="Fehlende Werte" data-ar="القيم المفقودة">Missing Values</span></div>
                         <div class="quality-card-pct" style="color:{% if quality_scores.missing_score >= 90 %}#68d391{% elif quality_scores.missing_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.missing_score }}%</div>
                     </div>
                     <div class="progress">
                         <div class="progress-bar" style="width:{{ quality_scores.missing_score }}%; background:{% if quality_scores.missing_score >= 90 %}#38a169{% elif quality_scores.missing_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.missing_pct }}% <span data-en="of data was missing — all fixed ✓" data-ar="من البيانات كانت مفقودة — تم إصلاحها ✓">of data was missing — all fixed ✓</span></div>
+                    <div class="quality-card-detail">{{ quality_scores.missing_pct }}% <span data-en="of data was missing — all fixed ✓" data-de="der Daten fehlten — alle behoben ✓" data-ar="من البيانات كانت مفقودة — تم إصلاحها ✓">of data was missing — all fixed ✓</span></div>
                 </div>
 
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">🗑️ <span data-en="Duplicate Rows" data-ar="الصفوف المكررة">Duplicate Rows</span></div>
+                        <div class="quality-card-name">🗑️ <span data-en="Duplicate Rows" data-de="Doppelte Zeilen" data-ar="الصفوف المكررة">Duplicate Rows</span></div>
                         <div class="quality-card-pct" style="color:{% if quality_scores.duplicate_score >= 90 %}#68d391{% elif quality_scores.duplicate_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.duplicate_score }}%</div>
                     </div>
                     <div class="progress">
                         <div class="progress-bar" style="width:{{ quality_scores.duplicate_score }}%; background:{% if quality_scores.duplicate_score >= 90 %}#38a169{% elif quality_scores.duplicate_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.duplicate_removed_pct }}% <span data-en="duplicates removed from dataset ✓" data-ar="تكرارات تم حذفها ✓">duplicates removed from dataset ✓</span></div>
+                    <div class="quality-card-detail">{{ quality_scores.duplicate_removed_pct }}% <span data-en="duplicates removed from dataset ✓" data-de="Duplikate aus dem Datensatz entfernt ✓" data-ar="تكرارات تم حذفها ✓">duplicates removed from dataset ✓</span></div>
                 </div>
 
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">⚖️ <span data-en="Class Imbalance" data-ar="عدم توازن الفئات">Class Imbalance</span></div>
+                        <div class="quality-card-name">⚖️ <span data-en="Class Imbalance" data-de="Klassenungleichgewicht" data-ar="عدم توازن الفئات">Class Imbalance</span></div>
                         <div class="quality-card-pct" style="color:{% if quality_scores.imbalance_score >= 90 %}#68d391{% elif quality_scores.imbalance_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.imbalance_score }}%</div>
                     </div>
                     <div class="progress">
@@ -285,7 +286,7 @@
 
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">🔗 <span data-en="Correlation Check" data-ar="فحص الارتباط">Correlation Check</span></div>
+                        <div class="quality-card-name">🔗 <span data-en="Correlation Check" data-de="Korrelationsprüfung" data-ar="فحص الارتباط">Correlation Check</span></div>
                         <div class="quality-card-pct" style="color:{% if quality_scores.correlation_score >= 90 %}#68d391{% elif quality_scores.correlation_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.correlation_score }}%</div>
                     </div>
                     <div class="progress">
@@ -296,7 +297,7 @@
 
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">📊 <span data-en="Data Volume" data-ar="حجم البيانات">Data Volume</span></div>
+                        <div class="quality-card-name">📊 <span data-en="Data Volume" data-de="Datenvolumen" data-ar="حجم البيانات">Data Volume</span></div>
                         <div class="quality-card-pct" style="color:#68d391;">100%</div>
                     </div>
                     <div class="progress">
@@ -312,18 +313,18 @@
 
     <!-- Columns -->
     <div class="card-custom">
-        <div class="section-title" data-en="🗂 Detected Columns" data-ar="🗂 الأعمدة المكتشفة">🗂 Detected Columns</div>
+        <div class="section-title" data-en="🗂 Detected Columns" data-de="🗂 Erkannte Spalten" data-ar="🗂 الأعمدة المكتشفة">🗂 Detected Columns</div>
         {% for col in columns %}<span class="badge-info">{{ col }}</span>{% endfor %}
     </div>
 
     <!-- Tabs -->
     <div class="card-custom">
         <ul class="nav nav-tabs" id="mainTabs">
-            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab" data-en="🔧 Preprocessing" data-ar="🔧 المعالجة">🔧 Preprocessing</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab" data-en="📊 Visualizations" data-ar="📊 التصورات">📊 Visualizations</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab" data-en="📋 Data Preview" data-ar="📋 معاينة البيانات">📋 Data Preview</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab" data-en="⬇️ Downloads" data-ar="⬇️ التنزيلات">⬇️ Downloads</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab" data-en="💬 AI Assistant" data-ar="💬 المساعد الذكي">💬 AI Assistant</button></li>
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab" data-en="🔧 Preprocessing" data-de="🔧 Vorverarbeitung" data-ar="🔧 المعالجة">🔧 Preprocessing</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab" data-en="📊 Visualizations" data-de="📊 Visualisierungen" data-ar="📊 التصورات">📊 Visualizations</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab" data-en="📋 Data Preview" data-de="📋 Datenvorschau" data-ar="📋 معاينة البيانات">📋 Data Preview</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab" data-en="⬇️ Downloads" data-de="⬇️ Downloads" data-ar="⬇️ التنزيلات">⬇️ Downloads</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab" data-en="💬 AI Assistant" data-de="💬 KI-Assistent" data-ar="💬 المساعد الذكي">💬 AI Assistant</button></li>
         </ul>
 
         <div class="tab-content">
@@ -331,14 +332,14 @@
             <!-- Preprocessing Tab -->
             <div class="tab-pane fade show active" id="preprocessingTab">
 
-                <div class="report-section-title">📊 <span data-en="Processing Summary" data-ar="ملخص المعالجة">Processing Summary</span></div>
+                <div class="report-section-title">📊 <span data-en="Processing Summary" data-de="Verarbeitungsübersicht" data-ar="ملخص المعالجة">Processing Summary</span></div>
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <div class="report-stat purple">
                             <div class="report-stat-icon">📥</div>
                             <div>
                                 <div class="report-stat-value">{{ initial_rows }}</div>
-                                <div class="report-stat-label" data-en="Initial Rows" data-ar="الصفوف الأولية">Initial Rows</div>
+                                <div class="report-stat-label" data-en="Initial Rows" data-de="Anfangszeilen" data-ar="الصفوف الأولية">Initial Rows</div>
                             </div>
                         </div>
                     </div>
@@ -347,7 +348,7 @@
                             <div class="report-stat-icon">✅</div>
                             <div>
                                 <div class="report-stat-value">{{ final_rows }}</div>
-                                <div class="report-stat-label" data-en="Final Rows After Cleaning" data-ar="الصفوف النهائية بعد التنظيف">Final Rows After Cleaning</div>
+                                <div class="report-stat-label" data-en="Final Rows After Cleaning" data-de="Endzeilen nach Bereinigung" data-ar="الصفوف النهائية بعد التنظيف">Final Rows After Cleaning</div>
                             </div>
                         </div>
                     </div>
@@ -356,7 +357,7 @@
                             <div class="report-stat-icon">🗑️</div>
                             <div>
                                 <div class="report-stat-value">{{ duplicates }}</div>
-                                <div class="report-stat-label" data-en="Duplicates Removed" data-ar="التكرارات المحذوفة">Duplicates Removed</div>
+                                <div class="report-stat-label" data-en="Duplicates Removed" data-de="Duplikate entfernt" data-ar="التكرارات المحذوفة">Duplicates Removed</div>
                             </div>
                         </div>
                     </div>
@@ -367,7 +368,7 @@
                             <div class="report-stat-icon">📋</div>
                             <div>
                                 <div class="report-stat-value">{{ columns | length }}</div>
-                                <div class="report-stat-label" data-en="Total Columns" data-ar="إجمالي الأعمدة">Total Columns</div>
+                                <div class="report-stat-label" data-en="Total Columns" data-de="Gesamtspalten" data-ar="إجمالي الأعمدة">Total Columns</div>
                             </div>
                         </div>
                     </div>
@@ -375,8 +376,8 @@
                         <div class="report-stat orange">
                             <div class="report-stat-icon">⚖️</div>
                             <div>
-                                <div class="report-stat-value" data-en="Auto" data-ar="تلقائي">Auto</div>
-                                <div class="report-stat-label" data-en="Imbalance Handled" data-ar="عدم التوازن معالج">Imbalance Handled</div>
+                                <div class="report-stat-value" data-en="Auto" data-de="Automatisch" data-ar="تلقائي">Auto</div>
+                                <div class="report-stat-label" data-en="Imbalance Handled" data-de="Ungleichgewicht behandelt" data-ar="عدم التوازن معالج">Imbalance Handled</div>
                             </div>
                         </div>
                     </div>
@@ -385,38 +386,38 @@
                             <div class="report-stat-icon">🎯</div>
                             <div>
                                 <div class="report-stat-value">{% if quality_scores %}{{ quality_scores.overall_score }}%{% else %}N/A{% endif %}</div>
-                                <div class="report-stat-label" data-en="Quality Score" data-ar="درجة الجودة">Quality Score</div>
+                                <div class="report-stat-label" data-en="Quality Score" data-de="Qualitätsbewertung" data-ar="درجة الجودة">Quality Score</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="report-section-title">🔧 <span data-en="Steps Applied Automatically" data-ar="الخطوات المطبقة تلقائياً">Steps Applied Automatically</span></div>
+                <div class="report-section-title">🔧 <span data-en="Steps Applied Automatically" data-de="Automatisch angewendete Schritte" data-ar="الخطوات المطبقة تلقائياً">Steps Applied Automatically</span></div>
                 <div class="mb-4">
                     {% if preprocessing_log %}
                         {% for log in preprocessing_log %}
                         <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">✅ {{ log }}</div>
                         {% endfor %}
                     {% else %}
-                        <div class="log-item">✅ <span data-en="Data was already clean — no issues found." data-ar="البيانات كانت نظيفة بالفعل — لم يتم العثور على مشاكل.">Data was already clean — no issues found.</span></div>
+                        <div class="log-item">✅ <span data-en="Data was already clean — no issues found." data-de="Daten waren bereits sauber — keine Probleme gefunden." data-ar="البيانات كانت نظيفة بالفعل — لم يتم العثور على مشاكل.">Data was already clean — no issues found.</span></div>
                     {% endif %}
                 </div>
 
-                <div class="report-section-title">🧠 <span data-en="AI Preprocessing Report" data-ar="تقرير المعالجة بالذكاء الاصطناعي">AI Preprocessing Report</span></div>
+                <div class="report-section-title">🧠 <span data-en="AI Preprocessing Report" data-de="KI-Vorverarbeitungsbericht" data-ar="تقرير المعالجة بالذكاء الاصطناعي">AI Preprocessing Report</span></div>
                 <div class="ai-report-box">{{ ai_response | safe }}</div>
             </div>
 
             <!-- Visualization Tab -->
             <div class="tab-pane fade" id="vizTab">
 
-                <div class="report-section-title">📈 <span data-en="Visualization Overview" data-ar="نظرة عامة على التصورات">Visualization Overview</span></div>
+                <div class="report-section-title">📈 <span data-en="Visualization Overview" data-de="Visualisierungsübersicht" data-ar="نظرة عامة على التصورات">Visualization Overview</span></div>
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <div class="report-stat purple">
                             <div class="report-stat-icon">📊</div>
                             <div>
                                 <div class="report-stat-value">{{ charts | length }}</div>
-                                <div class="report-stat-label" data-en="Charts Generated" data-ar="الرسوم المولدة">Charts Generated</div>
+                                <div class="report-stat-label" data-en="Charts Generated" data-de="Generierte Diagramme" data-ar="الرسوم المولدة">Charts Generated</div>
                             </div>
                         </div>
                     </div>
@@ -425,7 +426,7 @@
                             <div class="report-stat-icon">🔥</div>
                             <div>
                                 <div class="report-stat-value">1</div>
-                                <div class="report-stat-label" data-en="Correlation Heatmap" data-ar="خريطة الارتباط">Correlation Heatmap</div>
+                                <div class="report-stat-label" data-en="Correlation Heatmap" data-de="Korrelations-Heatmap" data-ar="خريطة الارتباط">Correlation Heatmap</div>
                             </div>
                         </div>
                     </div>
@@ -434,7 +435,7 @@
                             <div class="report-stat-icon">📦</div>
                             <div>
                                 <div class="report-stat-value">1</div>
-                                <div class="report-stat-label" data-en="Boxplot Analysis" data-ar="تحليل الصندوق">Boxplot Analysis</div>
+                                <div class="report-stat-label" data-en="Boxplot Analysis" data-de="Boxplot-Analyse" data-ar="تحليل الصندوق">Boxplot Analysis</div>
                             </div>
                         </div>
                     </div>
@@ -442,17 +443,17 @@
                         <div class="report-stat orange">
                             <div class="report-stat-icon">🎯</div>
                             <div>
-                                <div class="report-stat-value" data-en="Auto" data-ar="تلقائي">Auto</div>
-                                <div class="report-stat-label" data-en="AI Insights" data-ar="رؤى الذكاء الاصطناعي">AI Insights</div>
+                                <div class="report-stat-value" data-en="Auto" data-de="Automatisch" data-ar="تلقائي">Auto</div>
+                                <div class="report-stat-label" data-en="AI Insights" data-de="KI-Erkenntnisse" data-ar="رؤى الذكاء الاصطناعي">AI Insights</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="report-section-title">🧠 <span data-en="AI Visualization Report" data-ar="تقرير التصور بالذكاء الاصطناعي">AI Visualization Report</span></div>
+                <div class="report-section-title">🧠 <span data-en="AI Visualization Report" data-de="KI-Visualisierungsbericht" data-ar="تقرير التصور بالذكاء الاصطناعي">AI Visualization Report</span></div>
                 <div class="ai-report-box mb-4">{{ viz_response | safe }}</div>
 
-                <div class="report-section-title">📊 <span data-en="Generated Charts" data-ar="الرسوم البيانية">Generated Charts</span></div>
+                <div class="report-section-title">📊 <span data-en="Generated Charts" data-de="Generierte Diagramme" data-ar="الرسوم البيانية">Generated Charts</span></div>
                 <div class="row mt-3">
                     {% for title, chart in charts %}
                     <div class="col-md-6 mb-4">
@@ -471,16 +472,16 @@
                                 {{ title }}
                             </div>
                             <div class="chart-subtitle">
-                                {% if 'Distribution' in title %}<span data-en="Frequency distribution of numeric features" data-ar="توزيع تكرار الميزات الرقمية">Frequency distribution of numeric features</span>
-                                {% elif 'Heatmap' in title %}<span data-en="Correlation strength between all features" data-ar="قوة الارتباط بين جميع الميزات">Correlation strength between all features</span>
-                                {% elif 'Boxplot' in title %}<span data-en="Outlier detection across numeric columns" data-ar="كشف القيم الشاذة في الأعمدة الرقمية">Outlier detection across numeric columns</span>
-                                {% elif 'Missing' in title %}<span data-en="Missing values count before cleaning" data-ar="عدد القيم المفقودة قبل التنظيف">Missing values count before cleaning</span>
-                                {% elif 'Outlier' in title %}<span data-en="Number of outliers per column" data-ar="عدد القيم الشاذة لكل عمود">Number of outliers per column</span>
-                                {% elif 'Types' in title %}<span data-en="Proportion of numeric vs categorical" data-ar="نسبة الرقمية مقابل الفئوية">Proportion of numeric vs categorical</span>
-                                {% elif 'Scatter' in title %}<span data-en="Relationship between top two features" data-ar="العلاقة بين أهم ميزتين">Relationship between top two features</span>
-                                {% elif 'Skewness' in title %}<span data-en="Distribution skewness per column" data-ar="انحراف التوزيع لكل عمود">Distribution skewness per column</span>
-                                {% elif 'Feature' in title %}<span data-en="Most important features by variance" data-ar="أهم الميزات حسب التباين">Most important features by variance</span>
-                                {% else %}<span data-en="Statistical analysis" data-ar="تحليل إحصائي">Statistical analysis</span>{% endif %}
+                                {% if 'Distribution' in title %}<span data-en="Frequency distribution of numeric features" data-de="Häufigkeitsverteilung numerischer Merkmale" data-ar="توزيع تكرار الميزات الرقمية">Frequency distribution of numeric features</span>
+                                {% elif 'Heatmap' in title %}<span data-en="Correlation strength between all features" data-de="Korrelationsstärke zwischen allen Merkmalen" data-ar="قوة الارتباط بين جميع الميزات">Correlation strength between all features</span>
+                                {% elif 'Boxplot' in title %}<span data-en="Outlier detection across numeric columns" data-de="Ausreißererkennung in numerischen Spalten" data-ar="كشف القيم الشاذة في الأعمدة الرقمية">Outlier detection across numeric columns</span>
+                                {% elif 'Missing' in title %}<span data-en="Missing values count before cleaning" data-de="Anzahl fehlender Werte vor der Bereinigung" data-ar="عدد القيم المفقودة قبل التنظيف">Missing values count before cleaning</span>
+                                {% elif 'Outlier' in title %}<span data-en="Number of outliers per column" data-de="Anzahl der Ausreißer pro Spalte" data-ar="عدد القيم الشاذة لكل عمود">Number of outliers per column</span>
+                                {% elif 'Types' in title %}<span data-en="Proportion of numeric vs categorical" data-de="Anteil numerisch vs. kategorisch" data-ar="نسبة الرقمية مقابل الفئوية">Proportion of numeric vs categorical</span>
+                                {% elif 'Scatter' in title %}<span data-en="Relationship between top two features" data-de="Beziehung zwischen den zwei wichtigsten Merkmalen" data-ar="العلاقة بين أهم ميزتين">Relationship between top two features</span>
+                                {% elif 'Skewness' in title %}<span data-en="Distribution skewness per column" data-de="Verteilungsschiefe pro Spalte" data-ar="انحراف التوزيع لكل عمود">Distribution skewness per column</span>
+                                {% elif 'Feature' in title %}<span data-en="Most important features by variance" data-de="Wichtigste Merkmale nach Varianz" data-ar="أهم الميزات حسب التباين">Most important features by variance</span>
+                                {% else %}<span data-en="Statistical analysis" data-de="Statistische Analyse" data-ar="تحليل إحصائي">Statistical analysis</span>{% endif %}
                             </div>
                             <img src="{{ chart }}" class="chart-img" alt="{{ title }}">
                         </div>
@@ -491,40 +492,40 @@
 
             <!-- Data Preview Tab -->
             <div class="tab-pane fade" id="dataTab">
-                <div class="report-section-title">📋 <span data-en="Cleaned Data Preview — First 10 Rows" data-ar="معاينة البيانات النظيفة — أول 10 صفوف">Cleaned Data Preview — First 10 Rows</span></div>
+                <div class="report-section-title">📋 <span data-en="Cleaned Data Preview — First 10 Rows" data-de="Bereinigte Datenvorschau — Erste 10 Zeilen" data-ar="معاينة البيانات النظيفة — أول 10 صفوف">Cleaned Data Preview — First 10 Rows</span></div>
                 <div class="table-wrapper mt-3">{{ tables[0] | safe }}</div>
             </div>
 
             <!-- Downloads Tab -->
             <div class="tab-pane fade" id="downloadTab">
-                <div class="report-section-title">⬇️ <span data-en="Download Your Processed Data" data-ar="تنزيل بياناتك المعالجة">Download Your Processed Data</span></div>
+                <div class="report-section-title">⬇️ <span data-en="Download Your Processed Data" data-de="Verarbeitete Daten herunterladen" data-ar="تنزيل بياناتك المعالجة">Download Your Processed Data</span></div>
                 <div class="row mt-3">
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#38a169;">📄 <span data-en="Cleaned CSV" data-ar="CSV نظيف">Cleaned CSV</span></h6>
-                            <p data-en="Original data after full preprocessing." data-ar="البيانات الأصلية بعد المعالجة الكاملة.">Original data after full preprocessing.</p>
-                            <a href="/download_csv" class="btn-download btn-csv" data-en="⬇️ Download CSV" data-ar="⬇️ تنزيل CSV">⬇️ Download CSV</a>
+                            <h6 style="color:#38a169;">📄 <span data-en="Cleaned CSV" data-de="Bereinigte CSV" data-ar="CSV نظيف">Cleaned CSV</span></h6>
+                            <p data-en="Original data after full preprocessing." data-de="Originaldaten nach vollständiger Vorverarbeitung." data-ar="البيانات الأصلية بعد المعالجة الكاملة.">Original data after full preprocessing.</p>
+                            <a href="/download_csv" class="btn-download btn-csv" data-en="⬇️ Download CSV" data-de="⬇️ CSV herunterladen" data-ar="⬇️ تنزيل CSV">⬇️ Download CSV</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#667eea;">🤖 <span data-en="ML Ready CSV" data-ar="CSV جاهز للتعلم الآلي">ML Ready CSV</span></h6>
-                            <p data-en="Label Encoded and Standard Scaled. Ready for ML models." data-ar="مشفر ومعيار. جاهز لنماذج التعلم الآلي.">Label Encoded and Standard Scaled. Ready for ML models.</p>
-                            <a href="/download_ml" class="btn-download btn-ml" data-en="⬇️ Download ML Ready" data-ar="⬇️ تنزيل ML">⬇️ Download ML Ready</a>
+                            <h6 style="color:#667eea;">🤖 <span data-en="ML Ready CSV" data-de="ML-bereite CSV" data-ar="CSV جاهز للتعلم الآلي">ML Ready CSV</span></h6>
+                            <p data-en="Label Encoded and Standard Scaled. Ready for ML models." data-de="Label-kodiert und standardskaliert. Bereit für ML-Modelle." data-ar="مشفر ومعيار. جاهز لنماذج التعلم الآلي.">Label Encoded and Standard Scaled. Ready for ML models.</p>
+                            <a href="/download_ml" class="btn-download btn-ml" data-en="⬇️ Download ML Ready" data-de="⬇️ ML herunterladen" data-ar="⬇️ تنزيل ML">⬇️ Download ML Ready</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#3182ce;">📊 <span data-en="Excel File" data-ar="ملف Excel">Excel File</span></h6>
-                            <p data-en="Cleaned data in Excel format." data-ar="البيانات النظيفة بصيغة Excel.">Cleaned data in Excel format.</p>
-                            <a href="/download_excel" class="btn-download btn-excel" data-en="⬇️ Download Excel" data-ar="⬇️ تنزيل Excel">⬇️ Download Excel</a>
+                            <h6 style="color:#3182ce;">📊 <span data-en="Excel File" data-de="Excel-Datei" data-ar="ملف Excel">Excel File</span></h6>
+                            <p data-en="Cleaned data in Excel format." data-de="Bereinigte Daten im Excel-Format." data-ar="البيانات النظيفة بصيغة Excel.">Cleaned data in Excel format.</p>
+                            <a href="/download_excel" class="btn-download btn-excel" data-en="⬇️ Download Excel" data-de="⬇️ Excel herunterladen" data-ar="⬇️ تنزيل Excel">⬇️ Download Excel</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#e53e3e;">📑 <span data-en="Full PDF Report" data-ar="تقرير PDF كامل">Full PDF Report</span></h6>
-                            <p data-en="Professional report with quality scores and analysis." data-ar="تقرير احترافي مع درجات الجودة والتحليل.">Professional report with quality scores and analysis.</p>
-                            <a href="/download_pdf" class="btn-download btn-pdf" data-en="⬇️ Download PDF" data-ar="⬇️ تنزيل PDF">⬇️ Download PDF</a>
+                            <h6 style="color:#e53e3e;">📑 <span data-en="Full PDF Report" data-de="Vollständiger PDF-Bericht" data-ar="تقرير PDF كامل">Full PDF Report</span></h6>
+                            <p data-en="Professional report with quality scores and analysis." data-de="Professioneller Bericht mit Qualitätsbewertungen und Analyse." data-ar="تقرير احترافي مع درجات الجودة والتحليل.">Professional report with quality scores and analysis.</p>
+                            <a href="/download_pdf" class="btn-download btn-pdf" data-en="⬇️ Download PDF" data-de="⬇️ PDF herunterladen" data-ar="⬇️ تنزيل PDF">⬇️ Download PDF</a>
                         </div>
                     </div>
                 </div>
@@ -532,16 +533,16 @@
 
             <!-- Chat Tab -->
             <div class="tab-pane fade" id="chatTab">
-                <div class="report-section-title">💬 <span data-en="Ask Anything About Your Data" data-ar="اسأل أي شيء عن بياناتك">Ask Anything About Your Data</span></div>
+                <div class="report-section-title">💬 <span data-en="Ask Anything About Your Data" data-de="Fragen Sie alles über Ihre Daten" data-ar="اسأل أي شيء عن بياناتك">Ask Anything About Your Data</span></div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px; margin:15px 0;">
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the column names?" data-ar="ما هي أسماء الأعمدة؟">📋 Columns</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the average of each numeric column?" data-ar="ما هو متوسط كل عمود رقمي؟">📊 Averages</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any missing values?" data-ar="هل كانت هناك قيم مفقودة؟">❓ Missing Values</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Did you fix any class imbalance?" data-ar="هل تم إصلاح عدم توازن الفئات؟">⚖️ Imbalance</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any highly correlated columns?" data-ar="هل كانت هناك أعمدة مرتبطة بشكل كبير؟">🔗 Correlation</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="How many duplicates were removed?" data-ar="كم عدد التكرارات التي تم حذفها؟">🗑️ Duplicates</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the overall data quality score?" data-ar="ما هي درجة جودة البيانات الإجمالية؟">🎯 Quality Score</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the max and min values?" data-ar="ما هي القيم القصوى والدنيا؟">📈 Max and Min</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the column names?" data-de="Wie lauten die Spaltennamen?" data-ar="ما هي أسماء الأعمدة؟">📋 Columns</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the average of each numeric column?" data-de="Was ist der Durchschnitt jeder numerischen Spalte?" data-ar="ما هو متوسط كل عمود رقمي؟">📊 Averages</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any missing values?" data-de="Gab es fehlende Werte?" data-ar="هل كانت هناك قيم مفقودة؟">❓ Missing Values</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Did you fix any class imbalance?" data-de="Wurde ein Klassenungleichgewicht behoben?" data-ar="هل تم إصلاح عدم توازن الفئات؟">⚖️ Imbalance</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any highly correlated columns?" data-de="Gab es stark korrelierte Spalten?" data-ar="هل كانت هناك أعمدة مرتبطة بشكل كبير؟">🔗 Correlation</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="How many duplicates were removed?" data-de="Wie viele Duplikate wurden entfernt?" data-ar="كم عدد التكرارات التي تم حذفها؟">🗑️ Duplicates</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the overall data quality score?" data-de="Was ist die Gesamtqualitätsbewertung?" data-ar="ما هي درجة جودة البيانات الإجمالية؟">🎯 Quality Score</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the max and min values?" data-de="Was sind die maximalen und minimalen Werte?" data-ar="ما هي القيم القصوى والدنيا؟">📈 Max and Min</button>
                 </div>
                 <div class="chat-container" id="chatContainer">
                     <div class="chat-bubble bot" id="welcomeMsg">
@@ -553,7 +554,7 @@
                         placeholder="Ask anything about your data..."
                         id="chatInputField"
                         onkeypress="handleKey(event)">
-                    <button class="btn-send" onclick="sendMessage()" id="sendBtn" data-en="Send ➤" data-ar="إرسال ➤">Send ➤</button>
+                    <button class="btn-send" onclick="sendMessage()" id="sendBtn" data-en="Send ➤" data-de="Senden ➤" data-ar="إرسال ➤">Send ➤</button>
                 </div>
             </div>
 
@@ -562,7 +563,7 @@
     {% endif %}
 
     <footer>
-        <span data-en="Universal DataFlow System © 2026 — Powered by AI and Flask"
+        <span data-en="Universal DataFlow System © 2026 — Powered by AI and Flask" data-de="Universal DataFlow System © 2026 — Powered by KI und Flask"
               data-ar="نظام يونيفرسال داتافلو © 2026 — مدعوم بالذكاء الاصطناعي وFlask">
             Universal DataFlow System © 2026 — Powered by AI and Flask
         </span>
@@ -581,19 +582,26 @@
         const body = document.body;
         const btnEn = document.getElementById('btnEn');
         const btnAr = document.getElementById('btnAr');
+        const btnDe = document.getElementById('btnDe');
+
+        // Reset all buttons
+        [btnEn, btnAr, btnDe].forEach(b => { if(b) b.classList.remove('active'); });
 
         if (lang === 'ar') {
             html.setAttribute('lang', 'ar');
             html.setAttribute('dir', 'rtl');
             body.classList.add('rtl');
-            btnEn.classList.remove('active');
             btnAr.classList.add('active');
+        } else if (lang === 'de') {
+            html.setAttribute('lang', 'de');
+            html.setAttribute('dir', 'ltr');
+            body.classList.remove('rtl');
+            btnDe.classList.add('active');
         } else {
             html.setAttribute('lang', 'en');
             html.setAttribute('dir', 'ltr');
             body.classList.remove('rtl');
             btnEn.classList.add('active');
-            btnAr.classList.remove('active');
         }
 
         // Update all elements with data-en / data-ar
@@ -605,7 +613,7 @@
         // Update placeholders
         const chatInput = document.getElementById('chatInput');
         if (chatInput) {
-            chatInput.placeholder = lang === 'ar'
+            chatInput.placeholder = lang === 'de' ? 'Fragen Sie alles über Ihre Daten...' : lang === 'ar'
                 ? 'اسأل أي شيء عن بياناتك...'
                 : 'Ask anything about your data...';
         }
@@ -613,7 +621,7 @@
         // Update welcome message
         const welcome = document.getElementById('welcomeMsg');
         if (welcome) {
-            welcome.textContent = lang === 'ar'
+            welcome.textContent = lang === 'de' ? '👋 Hallo! Ich habe vollen Zugriff auf Ihren Datensatz. Fragen Sie mich alles über Ihre Daten!' : lang === 'ar'
                 ? '👋 مرحباً! لدي وصول كامل إلى بياناتك وجميع خطوات المعالجة. اسألني أي شيء عن بياناتك!'
                 : '👋 Hello! I have full access to your dataset and all processing steps. Ask me anything about your data in any language!';
         }
@@ -623,7 +631,7 @@
     function showFileName(input) {
         const name = input.files[0] ? input.files[0].name : '';
         document.getElementById('fileName').textContent = name
-            ? (currentLang === 'ar' ? '📄 تم الاختيار: ' : '📄 Selected: ') + name
+            ? (currentLang === 'ar' ? '📄 تم الاختيار: ' : currentLang === 'de' ? '📄 Ausgewählt: ' : '📄 Selected: ') + name
             : '';
     }
 
@@ -631,12 +639,12 @@
         const fileInput = document.getElementById('fileInput');
         if (!fileInput.files[0]) {
             e.preventDefault();
-            alert(currentLang === 'ar' ? 'الرجاء اختيار ملف CSV أولاً.' : 'Please select a CSV file first.');
+            alert(currentLang === 'ar' ? 'الرجاء اختيار ملف CSV أولاً.' : currentLang === 'de' ? 'Bitte wählen Sie zuerst eine CSV-Datei aus.' : 'Please select a CSV file first.');
             return;
         }
         document.getElementById('loading').style.display = 'block';
         document.getElementById('processBtn').disabled = true;
-        document.getElementById('processBtn').textContent = currentLang === 'ar' ? 'جارٍ المعالجة...' : 'Processing...';
+        document.getElementById('processBtn').textContent = currentLang === 'ar' ? 'جارٍ المعالجة...' : currentLang === 'de' ? 'Wird verarbeitet...' : 'Processing...';
     });
 
     // ── Chat ─────────────────────────────────────────
@@ -654,7 +662,7 @@
         if (!message) return;
         appendMessage(message, 'user');
         input.value = '';
-        const typing = appendMessage(currentLang === 'ar' ? 'جارٍ التفكير...' : 'Thinking...', 'bot');
+        const typing = appendMessage(currentLang === 'ar' ? 'جارٍ التفكير...' : currentLang === 'de' ? 'Denkt nach...' : 'Thinking...', 'bot');
         try {
             const response = await fetch('/chat', {
                 method: 'POST',
@@ -666,7 +674,7 @@
             appendMessage(data.reply, 'bot');
         } catch {
             typing.remove();
-            appendMessage(currentLang === 'ar' ? 'خطأ. حاول مرة أخرى.' : 'Error. Please try again.', 'bot');
+            appendMessage(currentLang === 'ar' ? 'خطأ. حاول مرة أخرى.' : currentLang === 'de' ? 'Fehler. Bitte versuchen Sie es erneut.' : 'Error. Please try again.', 'bot');
         }
     }
 
