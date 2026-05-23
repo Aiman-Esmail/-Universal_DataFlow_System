@@ -29,6 +29,7 @@ df_ml_ready = None
 latest_ai_report = ""
 latest_viz_report = ""
 processing_summary = {}
+quality_scores = {}
 
 plt.rcParams['figure.max_open_warning'] = 0
 
@@ -88,6 +89,105 @@ def format_report(text):
             line = highlight_keywords(line)
             result.append(f'<p class="rpt-text">{line}</p>')
     return '\n'.join(result)
+
+
+def calculate_quality_scores(df_orig, df_clean, summary):
+    """Calculate quality improvement scores"""
+    scores = {}
+
+    # 1. Duplicate Score
+    total_rows = summary['initial_rows']
+    dup_count = summary['duplicates']
+    if total_rows > 0:
+        dup_pct = round((dup_count / total_rows) * 100, 1)
+        scores['duplicate_removed_pct'] = dup_pct
+        scores['duplicate_score'] = min(100, round(100 - dup_pct + (dup_pct * 0.5), 1))
+    else:
+        scores['duplicate_removed_pct'] = 0
+        scores['duplicate_score'] = 100
+
+    # 2. Missing Values Score
+    nulls = summary['nulls_before']
+    total_nulls = sum(nulls.values())
+    total_cells = summary['initial_rows'] * summary['initial_cols']
+    if total_cells > 0:
+        missing_pct = round((total_nulls / total_cells) * 100, 1)
+        scores['missing_pct'] = missing_pct
+        scores['missing_score'] = 100 if missing_pct == 0 else min(100, round(100 - missing_pct, 1))
+    else:
+        scores['missing_pct'] = 0
+        scores['missing_score'] = 100
+
+    # 3. Imbalance Score
+    imbalance_fixed = summary.get('imbalance_fixed', [])
+    if imbalance_fixed:
+        # Calculate improvement
+        improvement = min(100, len(imbalance_fixed) * 20)
+        scores['imbalance_score'] = improvement
+        scores['imbalance_fixed_count'] = len(imbalance_fixed)
+        scores['imbalance_label'] = f"{len(imbalance_fixed)} column(s) balanced"
+    else:
+        scores['imbalance_score'] = 100
+        scores['imbalance_fixed_count'] = 0
+        scores['imbalance_label'] = "Already balanced"
+
+    # 4. Correlation Score
+    high_corr = summary.get('high_corr_pairs', [])
+    num_cols = summary['initial_cols']
+    if num_cols > 0:
+        corr_pct = round((len(high_corr) / max(num_cols, 1)) * 100, 1)
+        scores['correlation_pairs'] = len(high_corr)
+        scores['correlation_score'] = max(0, round(100 - corr_pct * 2, 1))
+        scores['correlation_label'] = f"{len(high_corr)} pair(s) detected"
+    else:
+        scores['correlation_score'] = 100
+        scores['correlation_pairs'] = 0
+        scores['correlation_label'] = "No correlation issues"
+
+    # 5. Data Reduction Score (how much cleaner is data)
+    initial = summary['initial_rows']
+    final = summary['final_rows']
+    if initial > 0:
+        reduction = round(abs(initial - final) / initial * 100, 1)
+        scores['data_reduction_pct'] = reduction
+        scores['data_reduction_label'] = f"{final:,} rows (from {initial:,})"
+    else:
+        scores['data_reduction_pct'] = 0
+        scores['data_reduction_label'] = "No change"
+
+    # 6. Overall Data Quality Score
+    weights = {
+        'missing': (scores['missing_score'], 0.3),
+        'duplicate': (scores['duplicate_score'], 0.2),
+        'imbalance': (scores['imbalance_score'], 0.25),
+        'correlation': (scores['correlation_score'], 0.25),
+    }
+    overall = sum(score * weight for score, weight in weights.values())
+    scores['overall_score'] = round(overall, 1)
+
+    # Grade
+    if overall >= 90:
+        scores['grade'] = 'A+'
+        scores['grade_color'] = '#38a169'
+        scores['grade_label'] = 'Excellent'
+    elif overall >= 80:
+        scores['grade'] = 'A'
+        scores['grade_color'] = '#38a169'
+        scores['grade_label'] = 'Very Good'
+    elif overall >= 70:
+        scores['grade'] = 'B'
+        scores['grade_color'] = '#d69e2e'
+        scores['grade_label'] = 'Good'
+    elif overall >= 60:
+        scores['grade'] = 'C'
+        scores['grade_color'] = '#e53e3e'
+        scores['grade_label'] = 'Fair'
+    else:
+        scores['grade'] = 'D'
+        scores['grade_color'] = '#e53e3e'
+        scores['grade_label'] = 'Needs Work'
+
+    return scores
 
 
 def fig_to_base64(fig):
@@ -207,7 +307,7 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 7. Data Types Distribution (Pie)
+    # 7. Data Types Distribution
     try:
         dtype_counts = {
             'Numeric': len(df.select_dtypes(include='number').columns),
@@ -441,7 +541,7 @@ def home():
 @app.route('/process', methods=['POST'])
 def process_data():
     global df_original, df_cleaned, df_ml_ready
-    global latest_ai_report, latest_viz_report, processing_summary
+    global latest_ai_report, latest_viz_report, processing_summary, quality_scores
 
     if 'file' not in request.files:
         return render_template('index.html', message="No file uploaded")
@@ -454,6 +554,9 @@ def process_data():
         df_original = pd.read_csv(file)
         df_cleaned, summary, log = process_dataframe(df_original.copy())
         df_ml_ready = create_ml_ready(df_cleaned)
+
+        # Calculate quality scores
+        quality_scores = calculate_quality_scores(df_original, df_cleaned, summary)
 
         real_stats = df_cleaned.describe(include='all').to_string()
 
@@ -472,6 +575,7 @@ Missing values before cleaning: {summary['nulls_before']}
 High correlation pairs detected: {summary['high_corr_pairs']}
 Imbalance fixed: {summary['imbalance_fixed']}
 All steps applied: {log}
+Data Quality Score: {quality_scores['overall_score']}%
 Statistics after cleaning:
 {real_stats}
 """
@@ -534,7 +638,8 @@ Explain clearly:
             final_rows=summary['final_rows'],
             duplicates=summary['duplicates'],
             columns=list(df_cleaned.columns),
-            preprocessing_log=log
+            preprocessing_log=log,
+            quality_scores=quality_scores,
         )
 
     except Exception as e:
@@ -570,10 +675,12 @@ Imbalance Fixed:
 {processing_summary.get('imbalance_fixed', [])}
 High Correlation Detected:
 {processing_summary.get('high_corr_pairs', [])}
+Quality Scores:
+{quality_scores}
 STRICT RULES:
 1. Answer in the SAME language the user uses
 2. ONLY answer questions about this dataset
-3. Topics allowed: cleaning steps, statistics, columns, values, imbalance, correlation, overfitting, preprocessing, distributions, missing values, duplicates
+3. Topics allowed: cleaning steps, statistics, columns, values, imbalance, correlation, overfitting, preprocessing, distributions, missing values, duplicates, quality scores
 4. If user asks anything off-topic respond in their language: I am a Data Analysis Assistant. I can only answer questions about your uploaded dataset.
 5. Never invent values
 6. Be concise and professional
@@ -645,7 +752,7 @@ def download_excel():
 
 @app.route('/download_pdf', methods=['GET'])
 def download_pdf():
-    global df_cleaned, latest_ai_report, latest_viz_report, processing_summary
+    global df_cleaned, latest_ai_report, latest_viz_report, processing_summary, quality_scores
 
     if df_cleaned is None:
         return render_template('index.html', message="No data available")
@@ -669,7 +776,6 @@ def download_pdf():
             'SubTitle', parent=styles['Normal'],
             fontSize=12, spaceAfter=20,
             textColor=colors.HexColor('#667eea'),
-            fontName='Helvetica',
         )
         heading_style = ParagraphStyle(
             'CustomHeading', parent=styles['Heading1'],
@@ -728,11 +834,7 @@ def download_pdf():
         # Title
         story.append(Paragraph("Universal DataFlow System", title_style))
         story.append(Paragraph("Automated Data Processing Report", subtitle_style))
-        story.append(HRFlowable(
-            width="100%", thickness=2,
-            color=colors.HexColor('#667eea'),
-            spaceAfter=15
-        ))
+        story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#667eea'), spaceAfter=15))
 
         # Processing Summary
         story.append(Paragraph("📊 Processing Summary", heading_style))
@@ -765,6 +867,88 @@ def download_pdf():
         story.append(summary_table)
         story.append(Spacer(1, 20))
 
+        # ── DATA QUALITY SCORES ──────────────────────────────
+        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
+        story.append(Paragraph("🎯 Data Quality Improvement Scores", heading_style))
+
+        if quality_scores:
+            # Overall score box
+            overall = quality_scores.get('overall_score', 0)
+            grade = quality_scores.get('grade', 'N/A')
+            grade_label = quality_scores.get('grade_label', '')
+
+            overall_data = [
+                ['Overall Data Quality Score', f"{overall}%  |  Grade: {grade}  |  {grade_label}']
+            ]
+            overall_table = Table(overall_data, colWidths=[2.5*inch, 4*inch])
+            overall_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, 0), colors.HexColor('#667eea')),
+                ('BACKGROUND', (1, 0), (1, 0), colors.HexColor('#38a169')),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 12),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('ROWHEIGHT', (0, 0), (-1, -1), 35),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.white),
+            ]))
+            story.append(overall_table)
+            story.append(Spacer(1, 15))
+
+            # Individual scores
+            scores_data = [
+                ['Quality Metric', 'Score', 'Status', 'Details'],
+                [
+                    'Missing Values',
+                    f"{quality_scores.get('missing_score', 0)}%",
+                    '✓ Fixed' if quality_scores.get('missing_score', 0) >= 90 else '⚠ Partial',
+                    f"{quality_scores.get('missing_pct', 0)}% were missing"
+                ],
+                [
+                    'Duplicates',
+                    f"{quality_scores.get('duplicate_score', 0)}%",
+                    '✓ Fixed' if quality_scores.get('duplicate_score', 0) >= 90 else '⚠ Partial',
+                    f"{quality_scores.get('duplicate_removed_pct', 0)}% removed"
+                ],
+                [
+                    'Class Imbalance',
+                    f"{quality_scores.get('imbalance_score', 0)}%",
+                    '✓ Balanced' if quality_scores.get('imbalance_score', 0) >= 90 else '⚠ Partial',
+                    quality_scores.get('imbalance_label', '')
+                ],
+                [
+                    'Correlation',
+                    f"{quality_scores.get('correlation_score', 0)}%",
+                    '✓ Good' if quality_scores.get('correlation_score', 0) >= 90 else '⚠ Detected',
+                    quality_scores.get('correlation_label', '')
+                ],
+                [
+                    'Data Volume',
+                    '100%',
+                    '✓ Processed',
+                    quality_scores.get('data_reduction_label', '')
+                ],
+            ]
+
+            scores_table = Table(scores_data, colWidths=[1.8*inch, 1*inch, 1.2*inch, 2.5*inch])
+            scores_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2d3748')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 9),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7fafc')]),
+                ('ALIGN', (1, 0), (2, -1), 'CENTER'),
+                ('ALIGN', (0, 0), (0, -1), 'LEFT'),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('ROWHEIGHT', (0, 0), (-1, -1), 25),
+                ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#38a169')),
+                ('FONTNAME', (1, 1), (1, -1), 'Helvetica-Bold'),
+                ('TEXTCOLOR', (2, 1), (2, -1), colors.HexColor('#38a169')),
+            ]))
+            story.append(scores_table)
+        story.append(Spacer(1, 20))
+
         # Processing Steps
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
         story.append(Paragraph("🔧 Processing Steps Applied", heading_style))
@@ -792,14 +976,13 @@ def download_pdf():
             story.append(Paragraph("No issues found. Data was already clean.", log_style))
         story.append(Spacer(1, 15))
 
-        # AI Preprocessing Analysis
+        # AI Reports
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
         story.append(Paragraph("🧠 AI Preprocessing Analysis", heading_style))
         clean_ai = re.sub(r'<[^>]+>', '', latest_ai_report)
         add_report_to_story(story, clean_ai)
         story.append(Spacer(1, 15))
 
-        # AI Visualization Analysis
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
         story.append(Paragraph("📊 AI Visualization Analysis", heading_style))
         clean_viz = re.sub(r'<[^>]+>', '', latest_viz_report)

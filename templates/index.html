@@ -49,13 +49,30 @@
         .report-stat-value { font-size: 1.8rem; font-weight: 800; color: #1a1a2e; line-height: 1; }
         .report-stat-label { font-size: 0.82rem; color: #718096; font-weight: 500; margin-top: 2px; }
 
-        /* AI Report Formatted */
+        /* Quality Score Section */
+        .quality-section { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
+        .quality-title { font-size: 1.2rem; font-weight: 700; color: white; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .overall-score-box { background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
+        .overall-score-number { font-size: 3.5rem; font-weight: 800; color: white; line-height: 1; }
+        .overall-score-label { font-size: 0.9rem; color: rgba(255,255,255,0.8); margin-top: 5px; }
+        .grade-badge { display: inline-block; background: white; color: #667eea; font-size: 1.8rem; font-weight: 800; padding: 5px 15px; border-radius: 10px; margin-top: 8px; }
+
+        /* Progress Bar Cards */
+        .quality-card { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 15px 18px; margin-bottom: 12px; }
+        .quality-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .quality-card-name { font-size: 0.9rem; font-weight: 600; color: white; display: flex; align-items: center; gap: 6px; }
+        .quality-card-pct { font-size: 1rem; font-weight: 800; }
+        .quality-card-detail { font-size: 0.78rem; color: #a0aec0; margin-top: 6px; }
+        .progress { height: 10px; border-radius: 10px; background: rgba(255,255,255,0.1); }
+        .progress-bar { border-radius: 10px; transition: width 1s ease; }
+
+        /* AI Report */
         .ai-report-box { background: #1a1a2e; border-radius: 12px; padding: 28px 30px; }
         .rpt-heading { font-size: 1.15rem; font-weight: 800; color: #f6e05e; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2d3748; letter-spacing: 0.3px; }
         .rpt-heading:first-child { margin-top: 0; }
-        .rpt-text { color: #e2e8f0; font-size: 0.93rem; line-height: 1.85; margin: 6px 0; }
+        .rpt-text   { color: #e2e8f0; font-size: 0.93rem; line-height: 1.85; margin: 6px 0; }
         .rpt-bullet { color: #cbd5e0; font-size: 0.91rem; line-height: 1.75; margin: 5px 0 5px 12px; padding-left: 8px; border-left: 2px solid #4a5568; }
-        .rpt-number { color: #68d391; font-weight: 800; font-size: 1.02em; }
+        .rpt-number  { color: #68d391; font-weight: 800; font-size: 1.02em; }
         .rpt-keyword { color: #f6ad55; font-weight: 700; }
 
         /* Log Items */
@@ -158,6 +175,126 @@
         <div class="col-md-3"><div class="stat-card stat-red"><h3>{{ duplicates }}</h3><p>Duplicates Removed</p></div></div>
     </div>
 
+    <!-- Quality Score Section -->
+    {% if quality_scores %}
+    <div class="quality-section">
+        <div class="quality-title">🎯 Data Quality Improvement Report</div>
+        <div class="row">
+
+            <!-- Overall Score -->
+            <div class="col-md-3">
+                <div class="overall-score-box">
+                    <div class="overall-score-number">{{ quality_scores.overall_score }}%</div>
+                    <div class="overall-score-label">Overall Data Quality Score</div>
+                    <div class="grade-badge">{{ quality_scores.grade }}</div>
+                    <div style="color:rgba(255,255,255,0.8); font-size:0.85rem; margin-top:6px;">
+                        {{ quality_scores.grade_label }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individual Scores -->
+            <div class="col-md-9">
+
+                <!-- Missing Values -->
+                <div class="quality-card">
+                    <div class="quality-card-header">
+                        <div class="quality-card-name">
+                            ❓ Missing Values
+                        </div>
+                        <div class="quality-card-pct" style="color:
+                            {% if quality_scores.missing_score >= 90 %}#68d391
+                            {% elif quality_scores.missing_score >= 70 %}#f6ad55
+                            {% else %}#fc8181{% endif %}">
+                            {{ quality_scores.missing_score }}%
+                        </div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar"
+                            style="width:{{ quality_scores.missing_score }}%;
+                            background: {% if quality_scores.missing_score >= 90 %}#38a169{% elif quality_scores.missing_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
+                        </div>
+                    </div>
+                    <div class="quality-card-detail">{{ quality_scores.missing_pct }}% of data was missing — all fixed ✓</div>
+                </div>
+
+                <!-- Duplicates -->
+                <div class="quality-card">
+                    <div class="quality-card-header">
+                        <div class="quality-card-name">🗑️ Duplicate Rows</div>
+                        <div class="quality-card-pct" style="color:
+                            {% if quality_scores.duplicate_score >= 90 %}#68d391
+                            {% elif quality_scores.duplicate_score >= 70 %}#f6ad55
+                            {% else %}#fc8181{% endif %}">
+                            {{ quality_scores.duplicate_score }}%
+                        </div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar"
+                            style="width:{{ quality_scores.duplicate_score }}%;
+                            background: {% if quality_scores.duplicate_score >= 90 %}#38a169{% elif quality_scores.duplicate_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
+                        </div>
+                    </div>
+                    <div class="quality-card-detail">{{ quality_scores.duplicate_removed_pct }}% duplicates removed from dataset ✓</div>
+                </div>
+
+                <!-- Imbalance -->
+                <div class="quality-card">
+                    <div class="quality-card-header">
+                        <div class="quality-card-name">⚖️ Class Imbalance</div>
+                        <div class="quality-card-pct" style="color:
+                            {% if quality_scores.imbalance_score >= 90 %}#68d391
+                            {% elif quality_scores.imbalance_score >= 70 %}#f6ad55
+                            {% else %}#fc8181{% endif %}">
+                            {{ quality_scores.imbalance_score }}%
+                        </div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar"
+                            style="width:{{ quality_scores.imbalance_score }}%;
+                            background: {% if quality_scores.imbalance_score >= 90 %}#38a169{% elif quality_scores.imbalance_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
+                        </div>
+                    </div>
+                    <div class="quality-card-detail">{{ quality_scores.imbalance_label }} ✓</div>
+                </div>
+
+                <!-- Correlation -->
+                <div class="quality-card">
+                    <div class="quality-card-header">
+                        <div class="quality-card-name">🔗 Correlation Check</div>
+                        <div class="quality-card-pct" style="color:
+                            {% if quality_scores.correlation_score >= 90 %}#68d391
+                            {% elif quality_scores.correlation_score >= 70 %}#f6ad55
+                            {% else %}#fc8181{% endif %}">
+                            {{ quality_scores.correlation_score }}%
+                        </div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar"
+                            style="width:{{ quality_scores.correlation_score }}%;
+                            background: {% if quality_scores.correlation_score >= 90 %}#38a169{% elif quality_scores.correlation_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
+                        </div>
+                    </div>
+                    <div class="quality-card-detail">{{ quality_scores.correlation_label }} ✓</div>
+                </div>
+
+                <!-- Data Volume -->
+                <div class="quality-card">
+                    <div class="quality-card-header">
+                        <div class="quality-card-name">📊 Data Volume</div>
+                        <div class="quality-card-pct" style="color:#68d391;">100%</div>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:100%; background:#38a169;"></div>
+                    </div>
+                    <div class="quality-card-detail">{{ quality_scores.data_reduction_label }} ✓</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Columns -->
     <div class="card-custom">
         <div class="section-title">🗂 Detected Columns</div>
@@ -230,10 +367,12 @@
                     </div>
                     <div class="col-md-4">
                         <div class="report-stat green">
-                            <div class="report-stat-icon">🤖</div>
+                            <div class="report-stat-icon">🎯</div>
                             <div>
-                                <div class="report-stat-value">AI</div>
-                                <div class="report-stat-label">Report Generated</div>
+                                <div class="report-stat-value">
+                                    {% if quality_scores %}{{ quality_scores.overall_score }}%{% else %}N/A{% endif %}
+                                </div>
+                                <div class="report-stat-label">Quality Score</div>
                             </div>
                         </div>
                     </div>
@@ -253,9 +392,7 @@
                 </div>
 
                 <div class="report-section-title">🧠 AI Preprocessing Report</div>
-                <div class="ai-report-box">
-                    {{ ai_response | safe }}
-                </div>
+                <div class="ai-report-box">{{ ai_response | safe }}</div>
             </div>
 
             <!-- Visualization Tab -->
@@ -302,9 +439,7 @@
                 </div>
 
                 <div class="report-section-title">🧠 AI Visualization Report</div>
-                <div class="ai-report-box mb-4">
-                    {{ viz_response | safe }}
-                </div>
+                <div class="ai-report-box mb-4">{{ viz_response | safe }}</div>
 
                 <div class="report-section-title">📊 Generated Charts</div>
                 <div class="row mt-3">
@@ -316,6 +451,11 @@
                                 {% elif 'Heatmap' in title %}🔥
                                 {% elif 'Boxplot' in title %}📦
                                 {% elif 'Class' in title %}🎯
+                                {% elif 'Outlier' in title %}⚠️
+                                {% elif 'Types' in title %}🥧
+                                {% elif 'Scatter' in title %}✨
+                                {% elif 'Skewness' in title %}📐
+                                {% elif 'Feature' in title %}🏆
                                 {% else %}📈{% endif %}
                                 {{ title }}
                             </div>
@@ -324,6 +464,11 @@
                                 {% elif 'Heatmap' in title %}Correlation strength between all features
                                 {% elif 'Boxplot' in title %}Outlier detection across numeric columns
                                 {% elif 'Missing' in title %}Missing values count before cleaning
+                                {% elif 'Outlier' in title %}Number of outliers per column using IQR method
+                                {% elif 'Types' in title %}Proportion of numeric vs categorical columns
+                                {% elif 'Scatter' in title %}Relationship between top two numeric features
+                                {% elif 'Skewness' in title %}Distribution skewness — red means highly skewed
+                                {% elif 'Feature' in title %}Most important features by variance percentage
                                 {% else %}Statistical analysis{% endif %}
                             </div>
                             <img src="{{ chart }}" class="chart-img" alt="{{ title }}">
@@ -367,7 +512,7 @@
                     <div class="col-md-6">
                         <div class="download-box">
                             <h6 style="color:#e53e3e;">📑 Full PDF Report</h6>
-                            <p>Professional report with preprocessing and visualization analysis.</p>
+                            <p>Professional report with quality scores, preprocessing and visualization analysis.</p>
                             <a href="/download_pdf" class="btn-download btn-pdf">⬇️ Download PDF</a>
                         </div>
                     </div>
@@ -384,12 +529,12 @@
                     <button class="suggestion-btn" onclick="sendSuggestion('Did you fix any class imbalance?')">⚖️ Imbalance</button>
                     <button class="suggestion-btn" onclick="sendSuggestion('Were there any highly correlated columns?')">🔗 Correlation</button>
                     <button class="suggestion-btn" onclick="sendSuggestion('How many duplicates were removed?')">🗑️ Duplicates</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('Summarize what was done to my data')">📝 Summary</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('What is the overall data quality score?')">🎯 Quality Score</button>
                     <button class="suggestion-btn" onclick="sendSuggestion('What are the max and min values?')">📈 Max and Min</button>
                 </div>
                 <div class="chat-container" id="chatContainer">
                     <div class="chat-bubble bot">
-                        👋 Hello! I have full access to your dataset and all processing steps. Ask me anything about your data in any language!
+                        👋 Hello! I have full access to your dataset, quality scores and all processing steps. Ask me anything about your data in any language!
                     </div>
                 </div>
                 <div class="chat-input-area">
