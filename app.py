@@ -78,21 +78,20 @@ def format_report(text):
             result.append('<br>')
             continue
         if re.match(r'^\d+\.\s+[A-Z]', line):
-            result.append(f'<div class="rpt-heading">{line}</div>')
+            result.append('<div class="rpt-heading">' + line + '</div>')
         elif line.startswith('-'):
             line = line[1:].strip()
             line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
             line = highlight_keywords(line)
-            result.append(f'<div class="rpt-bullet">— {line}</div>')
+            result.append('<div class="rpt-bullet">— ' + line + '</div>')
         else:
             line = re.sub(r'\b(\d[\d,\.]*)\b', r'<span class="rpt-number">\1</span>', line)
             line = highlight_keywords(line)
-            result.append(f'<p class="rpt-text">{line}</p>')
+            result.append('<p class="rpt-text">' + line + '</p>')
     return '\n'.join(result)
 
 
 def calculate_quality_scores(df_orig, df_clean, summary):
-    """Calculate quality improvement scores"""
     scores = {}
 
     # 1. Duplicate Score
@@ -121,14 +120,13 @@ def calculate_quality_scores(df_orig, df_clean, summary):
     # 3. Imbalance Score
     imbalance_fixed = summary.get('imbalance_fixed', [])
     if imbalance_fixed:
-        # Calculate improvement
         scores['imbalance_score'] = 100
         scores['imbalance_fixed_count'] = len(imbalance_fixed)
-        scores['imbalance_label'] = f"{len(imbalance_fixed)} column(s) balanced"
+        scores['imbalance_label'] = str(len(imbalance_fixed)) + ' column(s) balanced'
     else:
         scores['imbalance_score'] = 100
         scores['imbalance_fixed_count'] = 0
-        scores['imbalance_label'] = "Already balanced"
+        scores['imbalance_label'] = 'Already balanced'
 
     # 4. Correlation Score
     high_corr = summary.get('high_corr_pairs', [])
@@ -137,34 +135,33 @@ def calculate_quality_scores(df_orig, df_clean, summary):
         corr_pct = round((len(high_corr) / max(num_cols, 1)) * 100, 1)
         scores['correlation_pairs'] = len(high_corr)
         scores['correlation_score'] = max(0, round(100 - corr_pct * 2, 1))
-        scores['correlation_label'] = f"{len(high_corr)} pair(s) detected"
+        scores['correlation_label'] = str(len(high_corr)) + ' pair(s) detected'
     else:
         scores['correlation_score'] = 100
         scores['correlation_pairs'] = 0
-        scores['correlation_label'] = "No correlation issues"
+        scores['correlation_label'] = 'No correlation issues'
 
-    # 5. Data Reduction Score (how much cleaner is data)
+    # 5. Data Volume
     initial = summary['initial_rows']
     final = summary['final_rows']
     if initial > 0:
         reduction = round(abs(initial - final) / initial * 100, 1)
         scores['data_reduction_pct'] = reduction
-        scores['data_reduction_label'] = f"{final:,} rows (from {initial:,})"
+        scores['data_reduction_label'] = str(final) + ' rows (from ' + str(initial) + ')'
     else:
         scores['data_reduction_pct'] = 0
-        scores['data_reduction_label'] = "No change"
+        scores['data_reduction_label'] = 'No change'
 
-    # 6. Overall Data Quality Score
+    # 6. Overall Score
     weights = {
-        'missing': (scores['missing_score'], 0.3),
-        'duplicate': (scores['duplicate_score'], 0.2),
-        'imbalance': (scores['imbalance_score'], 0.25),
+        'missing':     (scores['missing_score'],     0.3),
+        'duplicate':   (scores['duplicate_score'],   0.2),
+        'imbalance':   (scores['imbalance_score'],   0.25),
         'correlation': (scores['correlation_score'], 0.25),
     }
     overall = sum(score * weight for score, weight in weights.values())
     scores['overall_score'] = round(overall, 1)
 
-    # Grade
     if overall >= 90:
         scores['grade'] = 'A+'
         scores['grade_color'] = '#38a169'
@@ -196,13 +193,12 @@ def fig_to_base64(fig):
     encoded = base64.b64encode(buf.read()).decode('utf-8')
     buf.close()
     plt.close('all')
-    return f"data:image/png;base64,{encoded}"
+    return "data:image/png;base64," + encoded
 
 
 def generate_charts(df):
     charts = []
 
-    # 1. Numeric Distributions
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:2]
         if len(numeric_cols) > 0:
@@ -212,23 +208,19 @@ def generate_charts(df):
                 axes = [axes]
             for ax, col in zip(axes, numeric_cols):
                 sample[col].dropna().hist(ax=ax, bins=15, color='steelblue', edgecolor='white')
-                ax.set_title(f'{col}')
+                ax.set_title(str(col))
             plt.tight_layout()
             charts.append(('Numeric Distributions', fig_to_base64(fig)))
             plt.close('all')
     except Exception:
         plt.close('all')
 
-    # 2. Correlation Heatmap
     try:
         numeric_df = df.select_dtypes(include='number')
         if numeric_df.shape[1] >= 2:
             sample = numeric_df.sample(min(5000, len(numeric_df)), random_state=42)
             fig, ax = plt.subplots(figsize=(7, 4))
-            sns.heatmap(
-                sample.corr(), annot=True, fmt='.2f',
-                cmap='coolwarm', ax=ax, linewidths=0.5
-            )
+            sns.heatmap(sample.corr(), annot=True, fmt='.2f', cmap='coolwarm', ax=ax, linewidths=0.5)
             ax.set_title('Correlation Heatmap')
             plt.tight_layout()
             charts.append(('Correlation Heatmap', fig_to_base64(fig)))
@@ -236,7 +228,6 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 3. Boxplot
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:3]
         if len(numeric_cols) > 0:
@@ -250,22 +241,18 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 4. Class Distribution
     try:
         cat_cols = df.select_dtypes(include='object').columns[:1]
         for col in cat_cols:
             fig, ax = plt.subplots(figsize=(7, 3))
-            df[col].value_counts().head(5).plot(
-                kind='bar', ax=ax, color='mediumseagreen', edgecolor='white'
-            )
-            ax.set_title(f'Class Distribution: {col}')
+            df[col].value_counts().head(5).plot(kind='bar', ax=ax, color='mediumseagreen', edgecolor='white')
+            ax.set_title('Class Distribution: ' + str(col))
             plt.tight_layout()
-            charts.append((f'Class Distribution: {col}', fig_to_base64(fig)))
+            charts.append(('Class Distribution: ' + str(col), fig_to_base64(fig)))
             plt.close('all')
     except Exception:
         plt.close('all')
 
-    # 5. Missing Values Before Cleaning
     try:
         if processing_summary.get('nulls_before'):
             nulls = pd.Series(processing_summary['nulls_before'])
@@ -280,7 +267,6 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 6. Outliers Count per Column
     try:
         numeric_df = df.select_dtypes(include='number')
         if not numeric_df.empty:
@@ -289,15 +275,12 @@ def generate_charts(df):
                 Q1 = numeric_df[col].quantile(0.25)
                 Q3 = numeric_df[col].quantile(0.75)
                 IQR = Q3 - Q1
-                outliers = ((numeric_df[col] < (Q1 - 1.5 * IQR)) |
-                            (numeric_df[col] > (Q3 + 1.5 * IQR))).sum()
+                outliers = ((numeric_df[col] < (Q1 - 1.5 * IQR)) | (numeric_df[col] > (Q3 + 1.5 * IQR))).sum()
                 if outliers > 0:
                     outlier_counts[col] = outliers
             if outlier_counts:
                 fig, ax = plt.subplots(figsize=(8, 3))
-                pd.Series(outlier_counts).sort_values(ascending=False).plot(
-                    kind='bar', ax=ax, color='darkorange', edgecolor='white'
-                )
+                pd.Series(outlier_counts).sort_values(ascending=False).plot(kind='bar', ax=ax, color='darkorange', edgecolor='white')
                 ax.set_title('Outliers Count per Column')
                 ax.set_ylabel('Number of Outliers')
                 plt.tight_layout()
@@ -306,7 +289,6 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 7. Data Types Distribution
     try:
         dtype_counts = {
             'Numeric': len(df.select_dtypes(include='number').columns),
@@ -335,36 +317,27 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 8. Scatter Plot
     try:
         numeric_cols = df.select_dtypes(include='number').columns[:2]
         if len(numeric_cols) >= 2:
             sample = df[list(numeric_cols)].sample(min(1000, len(df)), random_state=42)
             fig, ax = plt.subplots(figsize=(6, 4))
-            ax.scatter(
-                sample[numeric_cols[0]],
-                sample[numeric_cols[1]],
-                alpha=0.4, color='#667eea', edgecolors='none', s=15
-            )
+            ax.scatter(sample[numeric_cols[0]], sample[numeric_cols[1]], alpha=0.4, color='#667eea', edgecolors='none', s=15)
             ax.set_xlabel(numeric_cols[0])
             ax.set_ylabel(numeric_cols[1])
-            ax.set_title(f'Scatter: {numeric_cols[0]} vs {numeric_cols[1]}')
+            ax.set_title('Scatter: ' + str(numeric_cols[0]) + ' vs ' + str(numeric_cols[1]))
             plt.tight_layout()
-            charts.append((f'Scatter Plot: {numeric_cols[0]} vs {numeric_cols[1]}', fig_to_base64(fig)))
+            charts.append(('Scatter Plot: ' + str(numeric_cols[0]) + ' vs ' + str(numeric_cols[1]), fig_to_base64(fig)))
             plt.close('all')
     except Exception:
         plt.close('all')
 
-    # 9. Skewness per Column
     try:
         numeric_df = df.select_dtypes(include='number')
         if not numeric_df.empty:
             skewness = numeric_df.skew().abs().sort_values(ascending=False).head(10)
             if not skewness.empty:
-                colors_skew = [
-                    '#e53e3e' if v > 1 else '#d69e2e' if v > 0.5 else '#38a169'
-                    for v in skewness.values
-                ]
+                colors_skew = ['#e53e3e' if v > 1 else '#d69e2e' if v > 0.5 else '#38a169' for v in skewness.values]
                 fig, ax = plt.subplots(figsize=(8, 3))
                 skewness.plot(kind='bar', ax=ax, color=colors_skew, edgecolor='white')
                 ax.set_title('Skewness per Column')
@@ -378,7 +351,6 @@ def generate_charts(df):
     except Exception:
         plt.close('all')
 
-    # 10. Feature Importance (Variance-Based)
     try:
         numeric_df = df.select_dtypes(include='number')
         if not numeric_df.empty:
@@ -390,7 +362,7 @@ def generate_charts(df):
                 ax.set_title('Feature Importance (Variance-Based)')
                 ax.set_xlabel('Relative Variance (%)')
                 for i, v in enumerate(norm_variance.values):
-                    ax.text(v + 0.3, i, f'{v:.1f}%', va='center', fontsize=8, color='#1a1a2e')
+                    ax.text(v + 0.3, i, str(round(v, 1)) + '%', va='center', fontsize=8, color='#1a1a2e')
                 plt.tight_layout()
                 charts.append(('Feature Importance (Variance-Based)', fig_to_base64(fig)))
                 plt.close('all')
@@ -413,22 +385,22 @@ def process_dataframe(df):
     empty_cols = df.columns[df.isnull().all()].tolist()
     if empty_cols:
         df = df.drop(columns=empty_cols)
-        log.append(f"Removed {len(empty_cols)} completely empty columns: {empty_cols}")
+        log.append('Removed ' + str(len(empty_cols)) + ' completely empty columns: ' + str(empty_cols))
 
     if summary['duplicates'] > 0:
         df = df.drop_duplicates().copy()
-        log.append(f"Removed {summary['duplicates']} duplicate rows")
+        log.append('Removed ' + str(summary['duplicates']) + ' duplicate rows')
 
     constant_cols = [col for col in df.columns if df[col].nunique() <= 1]
     if constant_cols:
         df = df.drop(columns=constant_cols)
-        log.append(f"Removed {len(constant_cols)} constant columns: {constant_cols}")
+        log.append('Removed ' + str(len(constant_cols)) + ' constant columns: ' + str(constant_cols))
 
     for col in df.columns:
         if df[col].dtype == 'object':
             try:
                 df[col] = pd.to_numeric(df[col])
-                log.append(f"Column '{col}': converted from text to numeric")
+                log.append('Column ' + str(col) + ': converted from text to numeric')
             except Exception:
                 pass
 
@@ -437,13 +409,13 @@ def process_dataframe(df):
         if null_count > 0:
             if df[col].dtype == 'object':
                 mode_val = df[col].mode()
-                fill_val = mode_val[0] if not mode_val.empty else "Unknown"
+                fill_val = mode_val[0] if not mode_val.empty else 'Unknown'
                 df[col] = df[col].fillna(fill_val)
-                log.append(f"Column '{col}': filled {null_count} missing values with mode '{fill_val}'")
+                log.append('Column ' + str(col) + ': filled ' + str(null_count) + ' missing values with mode')
             elif pd.api.types.is_numeric_dtype(df[col]):
                 med_val = df[col].median()
                 df[col] = df[col].fillna(med_val)
-                log.append(f"Column '{col}': filled {null_count} missing values with median {med_val:.2f}")
+                log.append('Column ' + str(col) + ': filled ' + str(null_count) + ' missing values with median ' + str(round(med_val, 2)))
 
     high_corr_pairs = []
     try:
@@ -460,7 +432,7 @@ def process_dataframe(df):
             ]
             if high_corr:
                 high_corr_pairs = high_corr
-                log.append(f"Detected {len(high_corr)} highly correlated column pairs (above 0.95): {[(p[0], p[1]) for p in high_corr]}")
+                log.append('Detected ' + str(len(high_corr)) + ' highly correlated column pairs (above 0.95)')
     except Exception:
         pass
 
@@ -468,7 +440,7 @@ def process_dataframe(df):
         numeric_df = df.select_dtypes(include='number')
         low_var_cols = [col for col in numeric_df.columns if numeric_df[col].std() < 0.01]
         if low_var_cols:
-            log.append(f"Detected {len(low_var_cols)} low variance columns: {low_var_cols}")
+            log.append('Detected ' + str(len(low_var_cols)) + ' low variance columns: ' + str(low_var_cols))
     except Exception:
         pass
 
@@ -484,24 +456,16 @@ def process_dataframe(df):
                     majority = df[df[col] == majority_class]
                     minority = df[df[col] == minority_class]
                     if len(df) > 50000:
-                        majority_downsampled = resample(
-                            majority, replace=False,
-                            n_samples=min(len(minority) * 2, len(majority)),
-                            random_state=42
-                        )
+                        majority_downsampled = resample(majority, replace=False, n_samples=min(len(minority) * 2, len(majority)), random_state=42)
                         df = pd.concat([majority_downsampled, minority])
-                        method = "Undersampling"
+                        method = 'Undersampling'
                     else:
-                        minority_upsampled = resample(
-                            minority, replace=True,
-                            n_samples=len(majority),
-                            random_state=42
-                        )
+                        minority_upsampled = resample(minority, replace=True, n_samples=len(majority), random_state=42)
                         df = pd.concat([majority, minority_upsampled])
-                        method = "Oversampling"
+                        method = 'Oversampling'
                     df = df.sample(frac=1, random_state=42).reset_index(drop=True)
-                    imbalance_fixed.append(f"Column '{col}': applied {method}, final rows: {len(df)}")
-                    log.append(f"Column '{col}': imbalance ratio {ratio:.2f}, applied {method}")
+                    imbalance_fixed.append('Column ' + str(col) + ': applied ' + method + ', final rows: ' + str(len(df)))
+                    log.append('Column ' + str(col) + ': imbalance ratio ' + str(round(ratio, 2)) + ', applied ' + method)
     except Exception:
         pass
 
@@ -553,31 +517,28 @@ def process_data():
         df_original = pd.read_csv(file)
         df_cleaned, summary, log = process_dataframe(df_original.copy())
         df_ml_ready = create_ml_ready(df_cleaned)
-
-        # Calculate quality scores
         quality_scores = calculate_quality_scores(df_original, df_cleaned, summary)
 
         real_stats = df_cleaned.describe(include='all').to_string()
 
-        preprocessing_prompt = f"""
-Write a professional data preprocessing report.
-Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
-Use simple numbered sections: 1. Overview  2. Steps Applied  3. Quality Assessment  4. Key Findings
+        preprocessing_prompt = (
+            "Write a professional data preprocessing report.\n"
+            "Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.\n"
+            "Use simple numbered sections: 1. Overview  2. Steps Applied  3. Quality Assessment  4. Key Findings\n\n"
+            "Use ONLY this real data, do not invent numbers:\n"
+            "Initial rows: " + str(summary['initial_rows']) + "\n"
+            "Initial columns: " + str(summary['initial_cols']) + "\n"
+            "Final rows: " + str(summary['final_rows']) + "\n"
+            "Final columns: " + str(summary['final_cols']) + "\n"
+            "Duplicates removed: " + str(summary['duplicates']) + "\n"
+            "Missing values before cleaning: " + str(summary['nulls_before']) + "\n"
+            "High correlation pairs detected: " + str(summary['high_corr_pairs']) + "\n"
+            "Imbalance fixed: " + str(summary['imbalance_fixed']) + "\n"
+            "All steps applied: " + str(log) + "\n"
+            "Data Quality Score: " + str(quality_scores['overall_score']) + "%\n"
+            "Statistics after cleaning:\n" + real_stats
+        )
 
-Use ONLY this real data, do not invent numbers:
-Initial rows: {summary['initial_rows']}
-Initial columns: {summary['initial_cols']}
-Final rows: {summary['final_rows']}
-Final columns: {summary['final_cols']}
-Duplicates removed: {summary['duplicates']}
-Missing values before cleaning: {summary['nulls_before']}
-High correlation pairs detected: {summary['high_corr_pairs']}
-Imbalance fixed: {summary['imbalance_fixed']}
-All steps applied: {log}
-Data Quality Score: {quality_scores['overall_score']}%
-Statistics after cleaning:
-{real_stats}
-"""
         try:
             response = client.chat.completions.create(
                 messages=[
@@ -591,23 +552,24 @@ Statistics after cleaning:
         except Exception:
             latest_ai_report = format_report("Data was processed successfully. AI report generation timed out.")
 
-        viz_prompt = f"""
-Write a professional data visualization report explaining what the charts show.
-Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.
-Use simple numbered sections.
-Dataset columns: {list(df_cleaned.columns)}
-Statistics: {real_stats}
-Explain clearly:
-1. What the distribution charts show
-2. What the correlation heatmap reveals
-3. What the boxplot indicates about outliers
-4. What the class distribution shows
-5. What the outliers count chart reveals
-6. What the data types distribution shows
-7. What the scatter plot indicates
-8. What the skewness chart reveals
-9. What the feature importance chart shows
-"""
+        viz_prompt = (
+            "Write a professional data visualization report explaining what the charts show.\n"
+            "Use plain sentences only. No bullet symbols, no asterisks, no hashtags, no markdown.\n"
+            "Use simple numbered sections.\n"
+            "Dataset columns: " + str(list(df_cleaned.columns)) + "\n"
+            "Statistics: " + real_stats + "\n"
+            "Explain clearly:\n"
+            "1. What the distribution charts show\n"
+            "2. What the correlation heatmap reveals\n"
+            "3. What the boxplot indicates about outliers\n"
+            "4. What the class distribution shows\n"
+            "5. What the outliers count chart reveals\n"
+            "6. What the data types distribution shows\n"
+            "7. What the scatter plot indicates\n"
+            "8. What the skewness chart reveals\n"
+            "9. What the feature importance chart shows\n"
+        )
+
         try:
             viz_response = client.chat.completions.create(
                 messages=[
@@ -622,9 +584,7 @@ Explain clearly:
             latest_viz_report = format_report("Visualization report generation timed out. Charts are available below.")
 
         charts = generate_charts(df_cleaned)
-        preview_table = df_cleaned.head(10).to_html(
-            classes='table table-hover table-bordered', index=True
-        )
+        preview_table = df_cleaned.head(10).to_html(classes='table table-hover table-bordered', index=True)
 
         return render_template(
             'index.html',
@@ -642,7 +602,7 @@ Explain clearly:
         )
 
     except Exception as e:
-        return render_template('index.html', message=f"Error: {str(e)}")
+        return render_template('index.html', message="Error: " + str(e))
 
 
 @app.route('/chat', methods=['POST'])
@@ -660,30 +620,25 @@ def chat():
         real_stats = df_cleaned.describe(include='all').to_string()
         sample_data = df_cleaned.head(5).to_string()
 
-        system_prompt = f"""You are a strict Data Analysis Assistant.
-Your ONLY job is to answer questions about the uploaded dataset.
-Dataset: {df_cleaned.shape[0]} rows, {df_cleaned.shape[1]} columns
-Columns: {list(df_cleaned.columns)}
-Real Statistics:
-{real_stats}
-Sample Data:
-{sample_data}
-Processing Steps Applied:
-{processing_summary.get('log', [])}
-Imbalance Fixed:
-{processing_summary.get('imbalance_fixed', [])}
-High Correlation Detected:
-{processing_summary.get('high_corr_pairs', [])}
-Quality Scores:
-{quality_scores}
-STRICT RULES:
-1. Answer in the SAME language the user uses
-2. ONLY answer questions about this dataset
-3. Topics allowed: cleaning steps, statistics, columns, values, imbalance, correlation, overfitting, preprocessing, distributions, missing values, duplicates, quality scores
-4. If user asks anything off-topic respond in their language: I am a Data Analysis Assistant. I can only answer questions about your uploaded dataset.
-5. Never invent values
-6. Be concise and professional
-7. Never use asterisks or markdown symbols in responses"""
+        system_prompt = (
+            "You are a strict Data Analysis Assistant.\n"
+            "Your ONLY job is to answer questions about the uploaded dataset.\n"
+            "Dataset: " + str(df_cleaned.shape[0]) + " rows, " + str(df_cleaned.shape[1]) + " columns\n"
+            "Columns: " + str(list(df_cleaned.columns)) + "\n"
+            "Real Statistics:\n" + real_stats + "\n"
+            "Sample Data:\n" + sample_data + "\n"
+            "Processing Steps Applied:\n" + str(processing_summary.get('log', [])) + "\n"
+            "Imbalance Fixed:\n" + str(processing_summary.get('imbalance_fixed', [])) + "\n"
+            "High Correlation Detected:\n" + str(processing_summary.get('high_corr_pairs', [])) + "\n"
+            "Quality Scores:\n" + str(quality_scores) + "\n"
+            "STRICT RULES:\n"
+            "1. Answer in the SAME language the user uses\n"
+            "2. ONLY answer questions about this dataset\n"
+            "3. If user asks anything off-topic respond in their language: I am a Data Analysis Assistant. I can only answer questions about your uploaded dataset.\n"
+            "4. Never invent values\n"
+            "5. Be concise and professional\n"
+            "6. Never use asterisks or markdown symbols in responses"
+        )
 
         response = client.chat.completions.create(
             messages=[
@@ -697,7 +652,7 @@ STRICT RULES:
         return jsonify({"reply": reply})
 
     except Exception as e:
-        return jsonify({"reply": f"Error: {str(e)}"})
+        return jsonify({"reply": "Error: " + str(e)})
 
 
 @app.route('/download_csv', methods=['GET'])
@@ -708,12 +663,7 @@ def download_csv():
     output = io.StringIO()
     df_cleaned.to_csv(output, index=False)
     output.seek(0)
-    return send_file(
-        io.BytesIO(output.getvalue().encode()),
-        mimetype='text/csv',
-        as_attachment=True,
-        download_name='Cleaned_Data.csv'
-    )
+    return send_file(io.BytesIO(output.getvalue().encode()), mimetype='text/csv', as_attachment=True, download_name='Cleaned_Data.csv')
 
 
 @app.route('/download_ml', methods=['GET'])
@@ -724,12 +674,7 @@ def download_ml():
     output = io.StringIO()
     df_ml_ready.to_csv(output, index=False)
     output.seek(0)
-    return send_file(
-        io.BytesIO(output.getvalue().encode()),
-        mimetype='text/csv',
-        as_attachment=True,
-        download_name='ML_Ready_Data.csv'
-    )
+    return send_file(io.BytesIO(output.getvalue().encode()), mimetype='text/csv', as_attachment=True, download_name='ML_Ready_Data.csv')
 
 
 @app.route('/download_excel', methods=['GET'])
@@ -741,12 +686,7 @@ def download_excel():
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
         df_cleaned.to_excel(writer, index=False, sheet_name='Cleaned_Data')
     output.seek(0)
-    return send_file(
-        output,
-        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        as_attachment=True,
-        download_name='Cleaned_Data.xlsx'
-    )
+    return send_file(output, mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', as_attachment=True, download_name='Cleaned_Data.xlsx')
 
 
 @app.route('/download_pdf', methods=['GET'])
@@ -758,53 +698,16 @@ def download_pdf():
 
     try:
         output = io.BytesIO()
-        doc = SimpleDocTemplate(
-            output, pagesize=letter,
-            rightMargin=inch, leftMargin=inch,
-            topMargin=inch, bottomMargin=inch
-        )
+        doc = SimpleDocTemplate(output, pagesize=letter, rightMargin=inch, leftMargin=inch, topMargin=inch, bottomMargin=inch)
         styles = getSampleStyleSheet()
 
-        title_style = ParagraphStyle(
-            'CustomTitle', parent=styles['Title'],
-            fontSize=22, spaceAfter=6,
-            textColor=colors.HexColor('#1a1a2e'),
-            fontName='Helvetica-Bold',
-        )
-        subtitle_style = ParagraphStyle(
-            'SubTitle', parent=styles['Normal'],
-            fontSize=12, spaceAfter=20,
-            textColor=colors.HexColor('#667eea'),
-        )
-        heading_style = ParagraphStyle(
-            'CustomHeading', parent=styles['Heading1'],
-            fontSize=15, spaceBefore=18, spaceAfter=10,
-            textColor=colors.HexColor('#667eea'),
-            fontName='Helvetica-Bold',
-        )
-        section_style = ParagraphStyle(
-            'SectionStyle', parent=styles['Normal'],
-            fontSize=12, spaceBefore=14, spaceAfter=6,
-            textColor=colors.HexColor('#38a169'),
-            fontName='Helvetica-Bold',
-        )
-        normal_style = ParagraphStyle(
-            'CustomNormal', parent=styles['Normal'],
-            fontSize=10, spaceAfter=6, leading=16,
-            textColor=colors.HexColor('#2d3748'),
-        )
-        bullet_style = ParagraphStyle(
-            'BulletStyle', parent=styles['Normal'],
-            fontSize=9.5, spaceAfter=4, leading=15,
-            textColor=colors.HexColor('#4a5568'),
-            leftIndent=20,
-        )
-        log_style = ParagraphStyle(
-            'LogStyle', parent=styles['Normal'],
-            fontSize=9, spaceAfter=5, leftIndent=20,
-            textColor=colors.HexColor('#276749'),
-            leading=14,
-        )
+        title_style = ParagraphStyle('CustomTitle', parent=styles['Title'], fontSize=22, spaceAfter=6, textColor=colors.HexColor('#1a1a2e'), fontName='Helvetica-Bold')
+        subtitle_style = ParagraphStyle('SubTitle', parent=styles['Normal'], fontSize=12, spaceAfter=20, textColor=colors.HexColor('#667eea'))
+        heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading1'], fontSize=15, spaceBefore=18, spaceAfter=10, textColor=colors.HexColor('#667eea'), fontName='Helvetica-Bold')
+        section_style = ParagraphStyle('SectionStyle', parent=styles['Normal'], fontSize=12, spaceBefore=14, spaceAfter=6, textColor=colors.HexColor('#38a169'), fontName='Helvetica-Bold')
+        normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=10, spaceAfter=6, leading=16, textColor=colors.HexColor('#2d3748'))
+        bullet_style = ParagraphStyle('BulletStyle', parent=styles['Normal'], fontSize=9.5, spaceAfter=4, leading=15, textColor=colors.HexColor('#4a5568'), leftIndent=20)
+        log_style = ParagraphStyle('LogStyle', parent=styles['Normal'], fontSize=9, spaceAfter=5, leftIndent=20, textColor=colors.HexColor('#276749'), leading=14)
 
         def add_report_to_story(story, report_text):
             for line in report_text.split('\n'):
@@ -814,29 +717,22 @@ def download_pdf():
                     continue
                 if re.match(r'^\d+\.\s+[A-Z]', line):
                     story.append(Paragraph(line, section_style))
-                elif line.startswith('-') or line.startswith('—'):
-                    clean_line = line.lstrip('-—').strip()
-                    story.append(Paragraph(f'• {clean_line}', bullet_style))
+                elif line.startswith('-') or line.startswith('\xe2\x80\x94'):
+                    clean_line = line.lstrip('-\xe2\x80\x94').strip()
+                    story.append(Paragraph('• ' + clean_line, bullet_style))
                 else:
-                    highlighted = re.sub(
-                        r'\b(\d[\d,\.]+)\b',
-                        r'<font color="#3182ce"><b>\1</b></font>',
-                        line
-                    )
+                    highlighted = re.sub(r'\b(\d[\d,\.]+)\b', r'<font color="#3182ce"><b>\1</b></font>', line)
                     try:
                         story.append(Paragraph(highlighted, normal_style))
                     except Exception:
                         story.append(Paragraph(line, normal_style))
 
         story = []
-
-        # Title
         story.append(Paragraph("Universal DataFlow System", title_style))
         story.append(Paragraph("Automated Data Processing Report", subtitle_style))
         story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#667eea'), spaceAfter=15))
 
-        # Processing Summary
-        story.append(Paragraph("📊 Processing Summary", heading_style))
+        story.append(Paragraph("Processing Summary", heading_style))
         summary_data = [
             ['Metric', 'Value'],
             ['Initial Rows', str(processing_summary.get('initial_rows', 'N/A'))],
@@ -866,18 +762,17 @@ def download_pdf():
         story.append(summary_table)
         story.append(Spacer(1, 20))
 
-        # ── DATA QUALITY SCORES ──────────────────────────────
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
-        story.append(Paragraph("🎯 Data Quality Improvement Scores", heading_style))
+        story.append(Paragraph("Data Quality Improvement Scores", heading_style))
 
         if quality_scores:
-            # Overall score box
             overall = quality_scores.get('overall_score', 0)
             grade = quality_scores.get('grade', 'N/A')
             grade_label = quality_scores.get('grade_label', '')
 
+            overall_text = str(overall) + '%  |  Grade: ' + str(grade) + '  |  ' + str(grade_label)
             overall_data = [
-                ['Overall Data Quality Score', f"{overall}%  |  Grade: {grade}  |  {grade_label}']
+                ['Overall Data Quality Score', overall_text],
             ]
             overall_table = Table(overall_data, colWidths=[2.5*inch, 4*inch])
             overall_table.setStyle(TableStyle([
@@ -894,41 +789,14 @@ def download_pdf():
             story.append(overall_table)
             story.append(Spacer(1, 15))
 
-            # Individual scores
             scores_data = [
                 ['Quality Metric', 'Score', 'Status', 'Details'],
-                [
-                    'Missing Values',
-                    f"{quality_scores.get('missing_score', 0)}%",
-                    '✓ Fixed' if quality_scores.get('missing_score', 0) >= 90 else '⚠ Partial',
-                    f"{quality_scores.get('missing_pct', 0)}% were missing"
-                ],
-                [
-                    'Duplicates',
-                    f"{quality_scores.get('duplicate_score', 0)}%",
-                    '✓ Fixed' if quality_scores.get('duplicate_score', 0) >= 90 else '⚠ Partial',
-                    f"{quality_scores.get('duplicate_removed_pct', 0)}% removed"
-                ],
-                [
-                    'Class Imbalance',
-                    f"{quality_scores.get('imbalance_score', 0)}%",
-                    '✓ Balanced' if quality_scores.get('imbalance_score', 0) >= 90 else '⚠ Partial',
-                    quality_scores.get('imbalance_label', '')
-                ],
-                [
-                    'Correlation',
-                    f"{quality_scores.get('correlation_score', 0)}%",
-                    '✓ Good' if quality_scores.get('correlation_score', 0) >= 90 else '⚠ Detected',
-                    quality_scores.get('correlation_label', '')
-                ],
-                [
-                    'Data Volume',
-                    '100%',
-                    '✓ Processed',
-                    quality_scores.get('data_reduction_label', '')
-                ],
+                ['Missing Values', str(quality_scores.get('missing_score', 0)) + '%', 'Fixed', str(quality_scores.get('missing_pct', 0)) + '% were missing'],
+                ['Duplicates', str(quality_scores.get('duplicate_score', 0)) + '%', 'Fixed', str(quality_scores.get('duplicate_removed_pct', 0)) + '% removed'],
+                ['Class Imbalance', str(quality_scores.get('imbalance_score', 0)) + '%', 'Balanced', quality_scores.get('imbalance_label', '')],
+                ['Correlation', str(quality_scores.get('correlation_score', 0)) + '%', 'Checked', quality_scores.get('correlation_label', '')],
+                ['Data Volume', '100%', 'Processed', quality_scores.get('data_reduction_label', '')],
             ]
-
             scores_table = Table(scores_data, colWidths=[1.8*inch, 1*inch, 1.2*inch, 2.5*inch])
             scores_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2d3748')),
@@ -948,9 +816,8 @@ def download_pdf():
             story.append(scores_table)
         story.append(Spacer(1, 20))
 
-        # Processing Steps
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
-        story.append(Paragraph("🔧 Processing Steps Applied", heading_style))
+        story.append(Paragraph("Processing Steps Applied", heading_style))
         log = processing_summary.get('log', [])
         if log:
             for i, step in enumerate(log, 1):
@@ -964,41 +831,32 @@ def download_pdf():
                     step_color = '#667eea'
                 else:
                     step_color = '#38a169'
-                step_style = ParagraphStyle(
-                    f'Step{i}', parent=styles['Normal'],
-                    fontSize=9.5, spaceAfter=5, leading=14,
-                    textColor=colors.HexColor(step_color),
-                    leftIndent=15,
-                )
-                story.append(Paragraph(f"{i}. {step}", step_style))
+                step_style = ParagraphStyle('Step' + str(i), parent=styles['Normal'], fontSize=9.5, spaceAfter=5, leading=14, textColor=colors.HexColor(step_color), leftIndent=15)
+                story.append(Paragraph(str(i) + '. ' + step, step_style))
         else:
             story.append(Paragraph("No issues found. Data was already clean.", log_style))
         story.append(Spacer(1, 15))
 
-        # AI Reports
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
-        story.append(Paragraph("🧠 AI Preprocessing Analysis", heading_style))
+        story.append(Paragraph("AI Preprocessing Analysis", heading_style))
         clean_ai = re.sub(r'<[^>]+>', '', latest_ai_report)
         add_report_to_story(story, clean_ai)
         story.append(Spacer(1, 15))
 
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
-        story.append(Paragraph("📊 AI Visualization Analysis", heading_style))
+        story.append(Paragraph("AI Visualization Analysis", heading_style))
         clean_viz = re.sub(r'<[^>]+>', '', latest_viz_report)
         add_report_to_story(story, clean_viz)
         story.append(Spacer(1, 15))
 
-        # Data Statistics
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=10))
-        story.append(Paragraph("📈 Data Statistics After Cleaning", heading_style))
+        story.append(Paragraph("Data Statistics After Cleaning", heading_style))
         stats_df = df_cleaned.describe(include='all').reset_index()
         max_cols = min(len(stats_df.columns), 7)
         stats_df = stats_df.iloc[:, :max_cols]
         table_data = [[str(c) for c in stats_df.columns]]
         for _, row in stats_df.iterrows():
-            table_data.append([
-                str(round(v, 2)) if isinstance(v, float) else str(v) for v in row
-            ])
+            table_data.append([str(round(v, 2)) if isinstance(v, float) else str(v) for v in row])
         col_width = 6.5 * inch / max_cols
         t = Table(table_data, colWidths=[col_width] * max_cols)
         t.setStyle(TableStyle([
@@ -1017,29 +875,16 @@ def download_pdf():
         story.append(t)
         story.append(Spacer(1, 20))
 
-        # Footer
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#e2e8f0'), spaceAfter=8))
-        footer_style = ParagraphStyle(
-            'Footer', parent=styles['Normal'],
-            fontSize=8, textColor=colors.HexColor('#a0aec0'),
-            alignment=1,
-        )
-        story.append(Paragraph(
-            "Universal DataFlow System © 2026 — Powered by AI and Flask — Aiman Esmail",
-            footer_style
-        ))
+        footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, textColor=colors.HexColor('#a0aec0'), alignment=1)
+        story.append(Paragraph("Universal DataFlow System 2026 — Powered by AI and Flask — Aiman Esmail", footer_style))
 
         doc.build(story)
         output.seek(0)
-        return send_file(
-            output,
-            mimetype='application/pdf',
-            as_attachment=True,
-            download_name='DataFlow_Full_Report.pdf'
-        )
+        return send_file(output, mimetype='application/pdf', as_attachment=True, download_name='DataFlow_Full_Report.pdf')
 
     except Exception as e:
-        return f"PDF Error: {str(e)}"
+        return "PDF Error: " + str(e)
 
 
 if __name__ == '__main__':
