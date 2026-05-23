@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" id="htmlRoot">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,12 +7,25 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        body.rtl { direction: rtl; font-family: 'Segoe UI', 'Arial', sans-serif; }
+
+        /* Lang Toggle */
+        .lang-toggle { position: fixed; top: 15px; right: 15px; z-index: 9999; display: flex; gap: 8px; }
+        .lang-btn { padding: 6px 16px; border-radius: 20px; border: 2px solid #667eea; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.3s; }
+        .lang-btn.active { background: #667eea; color: white; }
+        .lang-btn:not(.active) { background: white; color: #667eea; }
+        .lang-btn:hover { opacity: 0.85; }
+
+        /* Processing Time Badge */
+        .time-badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #1a1a2e, #16213e); color: #68d391; border-radius: 20px; padding: 6px 16px; font-size: 0.88rem; font-weight: 600; margin-bottom: 15px; }
+
         .hero { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); color: white; padding: 60px 30px; border-radius: 20px; margin-bottom: 30px; text-align: center; }
         .hero h1 { font-size: 2.8rem; font-weight: 700; }
         .hero p { color: #a0aec0; font-size: 1.1rem; margin-top: 10px; }
         .hero-icon { font-size: 4rem; margin-bottom: 15px; }
         .card-custom { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 25px; }
         .section-title { font-size: 1.3rem; font-weight: 700; color: #1a1a2e; border-left: 4px solid #667eea; padding-left: 12px; margin-bottom: 20px; }
+        .rtl .section-title { border-left: none; border-right: 4px solid #667eea; padding-left: 0; padding-right: 12px; }
         .upload-area { border: 2px dashed #cbd5e0; border-radius: 12px; padding: 40px; text-align: center; background: #f7fafc; transition: 0.3s; cursor: pointer; }
         .upload-area:hover { border-color: #667eea; background: #ebf4ff; }
         .upload-area input[type="file"] { display: none; }
@@ -20,7 +33,6 @@
         .btn-process { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 14px 35px; border-radius: 12px; font-size: 1rem; font-weight: 600; width: 100%; margin-top: 15px; transition: 0.3s; cursor: pointer; }
         .btn-process:hover { opacity: 0.9; transform: translateY(-2px); color: white; }
 
-        /* Main Stat Cards */
         .stat-card { border-radius: 14px; padding: 25px; text-align: center; margin-bottom: 15px; color: white; }
         .stat-purple { background: linear-gradient(135deg, #667eea, #764ba2); }
         .stat-green  { background: linear-gradient(135deg, #38a169, #2f855a); }
@@ -29,35 +41,36 @@
         .stat-card h3 { font-size: 2.2rem; font-weight: 700; margin: 0; }
         .stat-card p  { margin: 5px 0 0; opacity: 0.85; font-size: 0.9rem; }
 
-        /* Tabs */
         .nav-tabs { border-bottom: 2px solid #e2e8f0; margin-bottom: 25px; }
         .nav-tabs .nav-link { color: #718096; font-weight: 600; border: none; padding: 12px 20px; transition: 0.3s; }
         .nav-tabs .nav-link:hover { color: #667eea; }
         .nav-tabs .nav-link.active { color: #667eea; border-bottom: 3px solid #667eea; background: transparent; }
 
-        /* Report Section Title */
         .report-section-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 8px; padding: 10px 15px; background: #f0f0ff; border-radius: 10px; border-left: 4px solid #667eea; margin: 20px 0 14px; }
+        .rtl .report-section-title { border-left: none; border-right: 4px solid #667eea; }
 
-        /* Report Mini Stat Cards */
         .report-stat { border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; }
         .report-stat.purple { background: #f0f0ff; border-left: 4px solid #667eea; }
         .report-stat.green  { background: #f0fff4; border-left: 4px solid #38a169; }
         .report-stat.blue   { background: #ebf8ff; border-left: 4px solid #3182ce; }
         .report-stat.red    { background: #fff5f5; border-left: 4px solid #e53e3e; }
         .report-stat.orange { background: #fffbeb; border-left: 4px solid #d69e2e; }
+        .rtl .report-stat { border-left: none; border-right: 4px solid; }
+        .rtl .report-stat.purple { border-right-color: #667eea; }
+        .rtl .report-stat.green  { border-right-color: #38a169; }
+        .rtl .report-stat.blue   { border-right-color: #3182ce; }
+        .rtl .report-stat.red    { border-right-color: #e53e3e; }
+        .rtl .report-stat.orange { border-right-color: #d69e2e; }
         .report-stat-icon  { font-size: 2rem; }
         .report-stat-value { font-size: 1.8rem; font-weight: 800; color: #1a1a2e; line-height: 1; }
         .report-stat-label { font-size: 0.82rem; color: #718096; font-weight: 500; margin-top: 2px; }
 
-        /* Quality Score Section */
         .quality-section { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 16px; padding: 25px; margin-bottom: 25px; }
         .quality-title { font-size: 1.2rem; font-weight: 700; color: white; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
         .overall-score-box { background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
         .overall-score-number { font-size: 3.5rem; font-weight: 800; color: white; line-height: 1; }
         .overall-score-label { font-size: 0.9rem; color: rgba(255,255,255,0.8); margin-top: 5px; }
         .grade-badge { display: inline-block; background: white; color: #667eea; font-size: 1.8rem; font-weight: 800; padding: 5px 15px; border-radius: 10px; margin-top: 8px; }
-
-        /* Progress Bar Cards */
         .quality-card { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 15px 18px; margin-bottom: 12px; }
         .quality-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .quality-card-name { font-size: 0.9rem; font-weight: 600; color: white; display: flex; align-items: center; gap: 6px; }
@@ -66,7 +79,6 @@
         .progress { height: 10px; border-radius: 10px; background: rgba(255,255,255,0.1); }
         .progress-bar { border-radius: 10px; transition: width 1s ease; }
 
-        /* AI Report */
         .ai-report-box { background: #1a1a2e; border-radius: 12px; padding: 28px 30px; }
         .rpt-heading { font-size: 1.15rem; font-weight: 800; color: #f6e05e; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2d3748; letter-spacing: 0.3px; }
         .rpt-heading:first-child { margin-top: 0; }
@@ -75,24 +87,22 @@
         .rpt-number  { color: #68d391; font-weight: 800; font-size: 1.02em; }
         .rpt-keyword { color: #f6ad55; font-weight: 700; }
 
-        /* Log Items */
         .log-item { background: #f0fff4; border-left: 4px solid #38a169; padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; color: #276749; }
         .log-item.warning { background: #fffbeb; border-left-color: #d69e2e; color: #744210; }
+        .rtl .log-item { border-left: none; border-right: 4px solid #38a169; }
+        .rtl .log-item.warning { border-right-color: #d69e2e; }
 
-        /* Table */
         .table-wrapper { overflow-x: auto; border-radius: 10px; }
         .table { font-size: 0.88rem; }
         .table thead th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px; }
         .table tbody tr:hover { background: #f7fafc; }
 
-        /* Charts */
         .chart-card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; border-top: 4px solid #667eea; }
         .chart-title { font-weight: 700; color: #1a1a2e; font-size: 1rem; margin-bottom: 4px; }
         .chart-subtitle { font-size: 0.82rem; color: #718096; margin-bottom: 12px; }
         .chart-img { border-radius: 10px; width: 100%; transition: 0.3s; }
         .chart-img:hover { transform: scale(1.02); }
 
-        /* Downloads */
         .btn-download { color: white; border: none; padding: 12px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; text-decoration: none; display: inline-block; margin: 5px; transition: 0.3s; }
         .btn-csv   { background: linear-gradient(135deg, #38a169, #2f855a); }
         .btn-ml    { background: linear-gradient(135deg, #667eea, #764ba2); }
@@ -103,11 +113,12 @@
         .download-box h6 { font-weight: 700; margin-bottom: 6px; }
         .download-box p { font-size: 0.88rem; color: #718096; margin: 0 0 12px; }
 
-        /* Chat */
         .chat-container { height: 400px; overflow-y: auto; background: #f7fafc; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid #e2e8f0; }
         .chat-bubble { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.6; word-wrap: break-word; }
         .chat-bubble.user { background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
         .chat-bubble.bot  { background: #1a1a2e; color: #e2e8f0; margin-right: auto; border-bottom-left-radius: 4px; }
+        .rtl .chat-bubble.user { margin-left: 0; margin-right: auto; border-bottom-right-radius: 18px; border-bottom-left-radius: 4px; }
+        .rtl .chat-bubble.bot  { margin-right: 0; margin-left: auto; border-bottom-left-radius: 18px; border-bottom-right-radius: 4px; }
         .chat-input-area { display: flex; gap: 10px; }
         .chat-input { flex: 1; border-radius: 10px; border: 1.5px solid #cbd5e0; padding: 12px 16px; font-size: 0.95rem; outline: none; transition: 0.3s; }
         .chat-input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
@@ -117,6 +128,8 @@
         .badge-info { background: #ebf4ff; color: #3182ce; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; margin: 3px; display: inline-block; }
         .alert-success-custom { background: #f0fff4; border-left: 4px solid #38a169; border-radius: 10px; padding: 15px 20px; color: #276749; font-weight: 500; margin-bottom: 20px; }
         .alert-error-custom   { background: #fff5f5; border-left: 4px solid #e53e3e; border-radius: 10px; padding: 15px 20px; color: #742a2a; font-weight: 500; margin-bottom: 20px; }
+        .rtl .alert-success-custom { border-left: none; border-right: 4px solid #38a169; }
+        .rtl .alert-error-custom   { border-left: none; border-right: 4px solid #e53e3e; }
         .loading { display: none; text-align: center; padding: 30px; }
         .spinner-border { width: 3.5rem; height: 3.5rem; color: #667eea; }
         .file-name { margin-top: 10px; font-size: 0.9rem; color: #4a5568; font-weight: 500; }
@@ -124,35 +137,50 @@
     </style>
 </head>
 <body>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+    <button class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btnAr" onclick="setLang('ar')">عر</button>
+</div>
+
 <div class="container py-5">
 
     <!-- Hero -->
     <div class="hero">
         <div class="hero-icon">🤖</div>
-        <h1>Universal DataFlow System</h1>
-        <p>Automated Data Cleaning, Balancing, Analysis and Visualization Platform</p>
+        <h1 data-en="Universal DataFlow System" data-ar="نظام يونيفرسال داتافلو">Universal DataFlow System</h1>
+        <p data-en="Automated Data Cleaning, Balancing, Analysis and Visualization Platform"
+           data-ar="منصة تنظيف وتحليل وتصور البيانات بشكل تلقائي">
+            Automated Data Cleaning, Balancing, Analysis and Visualization Platform
+        </p>
     </div>
 
     <!-- Upload -->
     <div class="card-custom">
-        <div class="section-title">📂 Upload Your CSV File</div>
+        <div class="section-title" data-en="📂 Upload Your CSV File" data-ar="📂 ارفع ملف CSV">📂 Upload Your CSV File</div>
         <form action="/process" method="POST" enctype="multipart/form-data" id="uploadForm">
             <div class="upload-area" onclick="document.getElementById('fileInput').click()">
                 <div class="upload-icon">📊</div>
-                <div><strong>Click to choose a CSV file</strong></div>
-                <div style="color:#a0aec0; font-size:0.9rem; margin-top:5px;">
+                <div><strong data-en="Click to choose a CSV file" data-ar="اضغط لاختيار ملف CSV">Click to choose a CSV file</strong></div>
+                <div style="color:#a0aec0; font-size:0.9rem; margin-top:5px;"
+                     data-en="Supports any CSV file — the system handles everything automatically"
+                     data-ar="يدعم أي ملف CSV — النظام يعالج كل شيء تلقائياً">
                     Supports any CSV file — the system handles everything automatically
                 </div>
                 <input type="file" id="fileInput" name="file" accept=".csv" onchange="showFileName(this)">
             </div>
             <div class="file-name" id="fileName"></div>
-            <button type="submit" class="btn btn-process" id="processBtn">
+            <button type="submit" class="btn btn-process" id="processBtn"
+                    data-en="⚡ Process and Analyze Data" data-ar="⚡ معالجة وتحليل البيانات">
                 ⚡ Process and Analyze Data
             </button>
         </form>
         <div class="loading" id="loading">
             <div class="spinner-border" role="status"></div>
-            <div class="mt-3" style="color:#667eea; font-weight:600;">
+            <div class="mt-3" style="color:#667eea; font-weight:600;"
+                 data-en="AI is processing your data — this may take a moment for large files..."
+                 data-ar="الذكاء الاصطناعي يعالج بياناتك — قد يستغرق الأمر لحظة للملفات الكبيرة...">
                 AI is processing your data — this may take a moment for large files...
             </div>
         </div>
@@ -167,121 +195,108 @@
 
     {% if tables %}
 
+    <!-- Processing Time -->
+    {% if processing_time %}
+    <div class="text-center mb-3">
+        <span class="time-badge">
+            ⏱️ <span data-en="Processing Time:" data-ar="وقت المعالجة:">Processing Time:</span>
+            <strong>{{ processing_time }}s</strong>
+        </span>
+    </div>
+    {% endif %}
+
     <!-- Main Stats -->
     <div class="row mb-4">
-        <div class="col-md-3"><div class="stat-card stat-purple"><h3>{{ initial_rows }}</h3><p>Initial Rows</p></div></div>
-        <div class="col-md-3"><div class="stat-card stat-green"><h3>{{ final_rows }}</h3><p>Final Rows</p></div></div>
-        <div class="col-md-3"><div class="stat-card stat-blue"><h3>{{ columns | length }}</h3><p>Columns</p></div></div>
-        <div class="col-md-3"><div class="stat-card stat-red"><h3>{{ duplicates }}</h3><p>Duplicates Removed</p></div></div>
+        <div class="col-md-3">
+            <div class="stat-card stat-purple">
+                <h3>{{ initial_rows }}</h3>
+                <p data-en="Initial Rows" data-ar="الصفوف الأولية">Initial Rows</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-green">
+                <h3>{{ final_rows }}</h3>
+                <p data-en="Final Rows" data-ar="الصفوف النهائية">Final Rows</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-blue">
+                <h3>{{ columns | length }}</h3>
+                <p data-en="Columns" data-ar="الأعمدة">Columns</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-red">
+                <h3>{{ duplicates }}</h3>
+                <p data-en="Duplicates Removed" data-ar="التكرارات المحذوفة">Duplicates Removed</p>
+            </div>
+        </div>
     </div>
 
     <!-- Quality Score Section -->
     {% if quality_scores %}
     <div class="quality-section">
-        <div class="quality-title">🎯 Data Quality Improvement Report</div>
+        <div class="quality-title">
+            🎯 <span data-en="Data Quality Improvement Report" data-ar="تقرير تحسين جودة البيانات">Data Quality Improvement Report</span>
+        </div>
         <div class="row">
-
-            <!-- Overall Score -->
             <div class="col-md-3">
                 <div class="overall-score-box">
                     <div class="overall-score-number">{{ quality_scores.overall_score }}%</div>
-                    <div class="overall-score-label">Overall Data Quality Score</div>
+                    <div class="overall-score-label" data-en="Overall Data Quality Score" data-ar="النتيجة الإجمالية لجودة البيانات">Overall Data Quality Score</div>
                     <div class="grade-badge">{{ quality_scores.grade }}</div>
-                    <div style="color:rgba(255,255,255,0.8); font-size:0.85rem; margin-top:6px;">
-                        {{ quality_scores.grade_label }}
-                    </div>
+                    <div style="color:rgba(255,255,255,0.8); font-size:0.85rem; margin-top:6px;">{{ quality_scores.grade_label }}</div>
                 </div>
             </div>
-
-            <!-- Individual Scores -->
             <div class="col-md-9">
 
-                <!-- Missing Values -->
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">
-                            ❓ Missing Values
-                        </div>
-                        <div class="quality-card-pct" style="color:
-                            {% if quality_scores.missing_score >= 90 %}#68d391
-                            {% elif quality_scores.missing_score >= 70 %}#f6ad55
-                            {% else %}#fc8181{% endif %}">
-                            {{ quality_scores.missing_score }}%
-                        </div>
+                        <div class="quality-card-name">❓ <span data-en="Missing Values" data-ar="القيم المفقودة">Missing Values</span></div>
+                        <div class="quality-card-pct" style="color:{% if quality_scores.missing_score >= 90 %}#68d391{% elif quality_scores.missing_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.missing_score }}%</div>
                     </div>
                     <div class="progress">
-                        <div class="progress-bar"
-                            style="width:{{ quality_scores.missing_score }}%;
-                            background: {% if quality_scores.missing_score >= 90 %}#38a169{% elif quality_scores.missing_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
-                        </div>
+                        <div class="progress-bar" style="width:{{ quality_scores.missing_score }}%; background:{% if quality_scores.missing_score >= 90 %}#38a169{% elif quality_scores.missing_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.missing_pct }}% of data was missing — all fixed ✓</div>
+                    <div class="quality-card-detail">{{ quality_scores.missing_pct }}% <span data-en="of data was missing — all fixed ✓" data-ar="من البيانات كانت مفقودة — تم إصلاحها ✓">of data was missing — all fixed ✓</span></div>
                 </div>
 
-                <!-- Duplicates -->
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">🗑️ Duplicate Rows</div>
-                        <div class="quality-card-pct" style="color:
-                            {% if quality_scores.duplicate_score >= 90 %}#68d391
-                            {% elif quality_scores.duplicate_score >= 70 %}#f6ad55
-                            {% else %}#fc8181{% endif %}">
-                            {{ quality_scores.duplicate_score }}%
-                        </div>
+                        <div class="quality-card-name">🗑️ <span data-en="Duplicate Rows" data-ar="الصفوف المكررة">Duplicate Rows</span></div>
+                        <div class="quality-card-pct" style="color:{% if quality_scores.duplicate_score >= 90 %}#68d391{% elif quality_scores.duplicate_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.duplicate_score }}%</div>
                     </div>
                     <div class="progress">
-                        <div class="progress-bar"
-                            style="width:{{ quality_scores.duplicate_score }}%;
-                            background: {% if quality_scores.duplicate_score >= 90 %}#38a169{% elif quality_scores.duplicate_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
-                        </div>
+                        <div class="progress-bar" style="width:{{ quality_scores.duplicate_score }}%; background:{% if quality_scores.duplicate_score >= 90 %}#38a169{% elif quality_scores.duplicate_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.duplicate_removed_pct }}% duplicates removed from dataset ✓</div>
+                    <div class="quality-card-detail">{{ quality_scores.duplicate_removed_pct }}% <span data-en="duplicates removed from dataset ✓" data-ar="تكرارات تم حذفها ✓">duplicates removed from dataset ✓</span></div>
                 </div>
 
-                <!-- Imbalance -->
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">⚖️ Class Imbalance</div>
-                        <div class="quality-card-pct" style="color:
-                            {% if quality_scores.imbalance_score >= 90 %}#68d391
-                            {% elif quality_scores.imbalance_score >= 70 %}#f6ad55
-                            {% else %}#fc8181{% endif %}">
-                            {{ quality_scores.imbalance_score }}%
-                        </div>
+                        <div class="quality-card-name">⚖️ <span data-en="Class Imbalance" data-ar="عدم توازن الفئات">Class Imbalance</span></div>
+                        <div class="quality-card-pct" style="color:{% if quality_scores.imbalance_score >= 90 %}#68d391{% elif quality_scores.imbalance_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.imbalance_score }}%</div>
                     </div>
                     <div class="progress">
-                        <div class="progress-bar"
-                            style="width:{{ quality_scores.imbalance_score }}%;
-                            background: {% if quality_scores.imbalance_score >= 90 %}#38a169{% elif quality_scores.imbalance_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
-                        </div>
+                        <div class="progress-bar" style="width:{{ quality_scores.imbalance_score }}%; background:{% if quality_scores.imbalance_score >= 90 %}#38a169{% elif quality_scores.imbalance_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
                     <div class="quality-card-detail">{{ quality_scores.imbalance_label }} ✓</div>
                 </div>
 
-                <!-- Correlation -->
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">🔗 Correlation Check</div>
-                        <div class="quality-card-pct" style="color:
-                            {% if quality_scores.correlation_score >= 90 %}#68d391
-                            {% elif quality_scores.correlation_score >= 70 %}#f6ad55
-                            {% else %}#fc8181{% endif %}">
-                            {{ quality_scores.correlation_score }}%
-                        </div>
+                        <div class="quality-card-name">🔗 <span data-en="Correlation Check" data-ar="فحص الارتباط">Correlation Check</span></div>
+                        <div class="quality-card-pct" style="color:{% if quality_scores.correlation_score >= 90 %}#68d391{% elif quality_scores.correlation_score >= 70 %}#f6ad55{% else %}#fc8181{% endif %}">{{ quality_scores.correlation_score }}%</div>
                     </div>
                     <div class="progress">
-                        <div class="progress-bar"
-                            style="width:{{ quality_scores.correlation_score }}%;
-                            background: {% if quality_scores.correlation_score >= 90 %}#38a169{% elif quality_scores.correlation_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}">
-                        </div>
+                        <div class="progress-bar" style="width:{{ quality_scores.correlation_score }}%; background:{% if quality_scores.correlation_score >= 90 %}#38a169{% elif quality_scores.correlation_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
                     <div class="quality-card-detail">{{ quality_scores.correlation_label }} ✓</div>
                 </div>
 
-                <!-- Data Volume -->
                 <div class="quality-card">
                     <div class="quality-card-header">
-                        <div class="quality-card-name">📊 Data Volume</div>
+                        <div class="quality-card-name">📊 <span data-en="Data Volume" data-ar="حجم البيانات">Data Volume</span></div>
                         <div class="quality-card-pct" style="color:#68d391;">100%</div>
                     </div>
                     <div class="progress">
@@ -297,18 +312,18 @@
 
     <!-- Columns -->
     <div class="card-custom">
-        <div class="section-title">🗂 Detected Columns</div>
+        <div class="section-title" data-en="🗂 Detected Columns" data-ar="🗂 الأعمدة المكتشفة">🗂 Detected Columns</div>
         {% for col in columns %}<span class="badge-info">{{ col }}</span>{% endfor %}
     </div>
 
     <!-- Tabs -->
     <div class="card-custom">
         <ul class="nav nav-tabs" id="mainTabs">
-            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab">🔧 Preprocessing</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab">📊 Visualizations</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab">📋 Data Preview</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab">⬇️ Downloads</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab">💬 AI Assistant</button></li>
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preprocessingTab" data-en="🔧 Preprocessing" data-ar="🔧 المعالجة">🔧 Preprocessing</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vizTab" data-en="📊 Visualizations" data-ar="📊 التصورات">📊 Visualizations</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dataTab" data-en="📋 Data Preview" data-ar="📋 معاينة البيانات">📋 Data Preview</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#downloadTab" data-en="⬇️ Downloads" data-ar="⬇️ التنزيلات">⬇️ Downloads</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#chatTab" data-en="💬 AI Assistant" data-ar="💬 المساعد الذكي">💬 AI Assistant</button></li>
         </ul>
 
         <div class="tab-content">
@@ -316,14 +331,14 @@
             <!-- Preprocessing Tab -->
             <div class="tab-pane fade show active" id="preprocessingTab">
 
-                <div class="report-section-title">📊 Processing Summary</div>
+                <div class="report-section-title">📊 <span data-en="Processing Summary" data-ar="ملخص المعالجة">Processing Summary</span></div>
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <div class="report-stat purple">
                             <div class="report-stat-icon">📥</div>
                             <div>
                                 <div class="report-stat-value">{{ initial_rows }}</div>
-                                <div class="report-stat-label">Initial Rows</div>
+                                <div class="report-stat-label" data-en="Initial Rows" data-ar="الصفوف الأولية">Initial Rows</div>
                             </div>
                         </div>
                     </div>
@@ -332,7 +347,7 @@
                             <div class="report-stat-icon">✅</div>
                             <div>
                                 <div class="report-stat-value">{{ final_rows }}</div>
-                                <div class="report-stat-label">Final Rows After Cleaning</div>
+                                <div class="report-stat-label" data-en="Final Rows After Cleaning" data-ar="الصفوف النهائية بعد التنظيف">Final Rows After Cleaning</div>
                             </div>
                         </div>
                     </div>
@@ -341,7 +356,7 @@
                             <div class="report-stat-icon">🗑️</div>
                             <div>
                                 <div class="report-stat-value">{{ duplicates }}</div>
-                                <div class="report-stat-label">Duplicates Removed</div>
+                                <div class="report-stat-label" data-en="Duplicates Removed" data-ar="التكرارات المحذوفة">Duplicates Removed</div>
                             </div>
                         </div>
                     </div>
@@ -352,7 +367,7 @@
                             <div class="report-stat-icon">📋</div>
                             <div>
                                 <div class="report-stat-value">{{ columns | length }}</div>
-                                <div class="report-stat-label">Total Columns</div>
+                                <div class="report-stat-label" data-en="Total Columns" data-ar="إجمالي الأعمدة">Total Columns</div>
                             </div>
                         </div>
                     </div>
@@ -360,8 +375,8 @@
                         <div class="report-stat orange">
                             <div class="report-stat-icon">⚖️</div>
                             <div>
-                                <div class="report-stat-value">Auto</div>
-                                <div class="report-stat-label">Imbalance Handled</div>
+                                <div class="report-stat-value" data-en="Auto" data-ar="تلقائي">Auto</div>
+                                <div class="report-stat-label" data-en="Imbalance Handled" data-ar="عدم التوازن معالج">Imbalance Handled</div>
                             </div>
                         </div>
                     </div>
@@ -369,43 +384,39 @@
                         <div class="report-stat green">
                             <div class="report-stat-icon">🎯</div>
                             <div>
-                                <div class="report-stat-value">
-                                    {% if quality_scores %}{{ quality_scores.overall_score }}%{% else %}N/A{% endif %}
-                                </div>
-                                <div class="report-stat-label">Quality Score</div>
+                                <div class="report-stat-value">{% if quality_scores %}{{ quality_scores.overall_score }}%{% else %}N/A{% endif %}</div>
+                                <div class="report-stat-label" data-en="Quality Score" data-ar="درجة الجودة">Quality Score</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="report-section-title">🔧 Steps Applied Automatically</div>
+                <div class="report-section-title">🔧 <span data-en="Steps Applied Automatically" data-ar="الخطوات المطبقة تلقائياً">Steps Applied Automatically</span></div>
                 <div class="mb-4">
                     {% if preprocessing_log %}
                         {% for log in preprocessing_log %}
-                        <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">
-                            ✅ {{ log }}
-                        </div>
+                        <div class="log-item {% if 'correlation' in log.lower() or 'variance' in log.lower() %}warning{% endif %}">✅ {{ log }}</div>
                         {% endfor %}
                     {% else %}
-                        <div class="log-item">✅ Data was already clean — no issues found.</div>
+                        <div class="log-item">✅ <span data-en="Data was already clean — no issues found." data-ar="البيانات كانت نظيفة بالفعل — لم يتم العثور على مشاكل.">Data was already clean — no issues found.</span></div>
                     {% endif %}
                 </div>
 
-                <div class="report-section-title">🧠 AI Preprocessing Report</div>
+                <div class="report-section-title">🧠 <span data-en="AI Preprocessing Report" data-ar="تقرير المعالجة بالذكاء الاصطناعي">AI Preprocessing Report</span></div>
                 <div class="ai-report-box">{{ ai_response | safe }}</div>
             </div>
 
             <!-- Visualization Tab -->
             <div class="tab-pane fade" id="vizTab">
 
-                <div class="report-section-title">📈 Visualization Overview</div>
+                <div class="report-section-title">📈 <span data-en="Visualization Overview" data-ar="نظرة عامة على التصورات">Visualization Overview</span></div>
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <div class="report-stat purple">
                             <div class="report-stat-icon">📊</div>
                             <div>
                                 <div class="report-stat-value">{{ charts | length }}</div>
-                                <div class="report-stat-label">Charts Generated</div>
+                                <div class="report-stat-label" data-en="Charts Generated" data-ar="الرسوم المولدة">Charts Generated</div>
                             </div>
                         </div>
                     </div>
@@ -414,7 +425,7 @@
                             <div class="report-stat-icon">🔥</div>
                             <div>
                                 <div class="report-stat-value">1</div>
-                                <div class="report-stat-label">Correlation Heatmap</div>
+                                <div class="report-stat-label" data-en="Correlation Heatmap" data-ar="خريطة الارتباط">Correlation Heatmap</div>
                             </div>
                         </div>
                     </div>
@@ -423,7 +434,7 @@
                             <div class="report-stat-icon">📦</div>
                             <div>
                                 <div class="report-stat-value">1</div>
-                                <div class="report-stat-label">Boxplot Analysis</div>
+                                <div class="report-stat-label" data-en="Boxplot Analysis" data-ar="تحليل الصندوق">Boxplot Analysis</div>
                             </div>
                         </div>
                     </div>
@@ -431,17 +442,17 @@
                         <div class="report-stat orange">
                             <div class="report-stat-icon">🎯</div>
                             <div>
-                                <div class="report-stat-value">Auto</div>
-                                <div class="report-stat-label">AI Insights</div>
+                                <div class="report-stat-value" data-en="Auto" data-ar="تلقائي">Auto</div>
+                                <div class="report-stat-label" data-en="AI Insights" data-ar="رؤى الذكاء الاصطناعي">AI Insights</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="report-section-title">🧠 AI Visualization Report</div>
+                <div class="report-section-title">🧠 <span data-en="AI Visualization Report" data-ar="تقرير التصور بالذكاء الاصطناعي">AI Visualization Report</span></div>
                 <div class="ai-report-box mb-4">{{ viz_response | safe }}</div>
 
-                <div class="report-section-title">📊 Generated Charts</div>
+                <div class="report-section-title">📊 <span data-en="Generated Charts" data-ar="الرسوم البيانية">Generated Charts</span></div>
                 <div class="row mt-3">
                     {% for title, chart in charts %}
                     <div class="col-md-6 mb-4">
@@ -460,16 +471,16 @@
                                 {{ title }}
                             </div>
                             <div class="chart-subtitle">
-                                {% if 'Distribution' in title %}Frequency distribution of numeric features
-                                {% elif 'Heatmap' in title %}Correlation strength between all features
-                                {% elif 'Boxplot' in title %}Outlier detection across numeric columns
-                                {% elif 'Missing' in title %}Missing values count before cleaning
-                                {% elif 'Outlier' in title %}Number of outliers per column using IQR method
-                                {% elif 'Types' in title %}Proportion of numeric vs categorical columns
-                                {% elif 'Scatter' in title %}Relationship between top two numeric features
-                                {% elif 'Skewness' in title %}Distribution skewness — red means highly skewed
-                                {% elif 'Feature' in title %}Most important features by variance percentage
-                                {% else %}Statistical analysis{% endif %}
+                                {% if 'Distribution' in title %}<span data-en="Frequency distribution of numeric features" data-ar="توزيع تكرار الميزات الرقمية">Frequency distribution of numeric features</span>
+                                {% elif 'Heatmap' in title %}<span data-en="Correlation strength between all features" data-ar="قوة الارتباط بين جميع الميزات">Correlation strength between all features</span>
+                                {% elif 'Boxplot' in title %}<span data-en="Outlier detection across numeric columns" data-ar="كشف القيم الشاذة في الأعمدة الرقمية">Outlier detection across numeric columns</span>
+                                {% elif 'Missing' in title %}<span data-en="Missing values count before cleaning" data-ar="عدد القيم المفقودة قبل التنظيف">Missing values count before cleaning</span>
+                                {% elif 'Outlier' in title %}<span data-en="Number of outliers per column" data-ar="عدد القيم الشاذة لكل عمود">Number of outliers per column</span>
+                                {% elif 'Types' in title %}<span data-en="Proportion of numeric vs categorical" data-ar="نسبة الرقمية مقابل الفئوية">Proportion of numeric vs categorical</span>
+                                {% elif 'Scatter' in title %}<span data-en="Relationship between top two features" data-ar="العلاقة بين أهم ميزتين">Relationship between top two features</span>
+                                {% elif 'Skewness' in title %}<span data-en="Distribution skewness per column" data-ar="انحراف التوزيع لكل عمود">Distribution skewness per column</span>
+                                {% elif 'Feature' in title %}<span data-en="Most important features by variance" data-ar="أهم الميزات حسب التباين">Most important features by variance</span>
+                                {% else %}<span data-en="Statistical analysis" data-ar="تحليل إحصائي">Statistical analysis</span>{% endif %}
                             </div>
                             <img src="{{ chart }}" class="chart-img" alt="{{ title }}">
                         </div>
@@ -480,40 +491,40 @@
 
             <!-- Data Preview Tab -->
             <div class="tab-pane fade" id="dataTab">
-                <div class="report-section-title">📋 Cleaned Data Preview — First 10 Rows</div>
+                <div class="report-section-title">📋 <span data-en="Cleaned Data Preview — First 10 Rows" data-ar="معاينة البيانات النظيفة — أول 10 صفوف">Cleaned Data Preview — First 10 Rows</span></div>
                 <div class="table-wrapper mt-3">{{ tables[0] | safe }}</div>
             </div>
 
             <!-- Downloads Tab -->
             <div class="tab-pane fade" id="downloadTab">
-                <div class="report-section-title">⬇️ Download Your Processed Data</div>
+                <div class="report-section-title">⬇️ <span data-en="Download Your Processed Data" data-ar="تنزيل بياناتك المعالجة">Download Your Processed Data</span></div>
                 <div class="row mt-3">
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#38a169;">📄 Cleaned CSV</h6>
-                            <p>Original data after full preprocessing. Human readable with original values preserved.</p>
-                            <a href="/download_csv" class="btn-download btn-csv">⬇️ Download CSV</a>
+                            <h6 style="color:#38a169;">📄 <span data-en="Cleaned CSV" data-ar="CSV نظيف">Cleaned CSV</span></h6>
+                            <p data-en="Original data after full preprocessing." data-ar="البيانات الأصلية بعد المعالجة الكاملة.">Original data after full preprocessing.</p>
+                            <a href="/download_csv" class="btn-download btn-csv" data-en="⬇️ Download CSV" data-ar="⬇️ تنزيل CSV">⬇️ Download CSV</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#667eea;">🤖 ML Ready CSV</h6>
-                            <p>Label Encoded and Standard Scaled. Ready for Machine Learning models immediately.</p>
-                            <a href="/download_ml" class="btn-download btn-ml">⬇️ Download ML Ready</a>
+                            <h6 style="color:#667eea;">🤖 <span data-en="ML Ready CSV" data-ar="CSV جاهز للتعلم الآلي">ML Ready CSV</span></h6>
+                            <p data-en="Label Encoded and Standard Scaled. Ready for ML models." data-ar="مشفر ومعيار. جاهز لنماذج التعلم الآلي.">Label Encoded and Standard Scaled. Ready for ML models.</p>
+                            <a href="/download_ml" class="btn-download btn-ml" data-en="⬇️ Download ML Ready" data-ar="⬇️ تنزيل ML">⬇️ Download ML Ready</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#3182ce;">📊 Excel File</h6>
-                            <p>Cleaned data in Excel format for easy viewing and sharing.</p>
-                            <a href="/download_excel" class="btn-download btn-excel">⬇️ Download Excel</a>
+                            <h6 style="color:#3182ce;">📊 <span data-en="Excel File" data-ar="ملف Excel">Excel File</span></h6>
+                            <p data-en="Cleaned data in Excel format." data-ar="البيانات النظيفة بصيغة Excel.">Cleaned data in Excel format.</p>
+                            <a href="/download_excel" class="btn-download btn-excel" data-en="⬇️ Download Excel" data-ar="⬇️ تنزيل Excel">⬇️ Download Excel</a>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="download-box">
-                            <h6 style="color:#e53e3e;">📑 Full PDF Report</h6>
-                            <p>Professional report with quality scores, preprocessing and visualization analysis.</p>
-                            <a href="/download_pdf" class="btn-download btn-pdf">⬇️ Download PDF</a>
+                            <h6 style="color:#e53e3e;">📑 <span data-en="Full PDF Report" data-ar="تقرير PDF كامل">Full PDF Report</span></h6>
+                            <p data-en="Professional report with quality scores and analysis." data-ar="تقرير احترافي مع درجات الجودة والتحليل.">Professional report with quality scores and analysis.</p>
+                            <a href="/download_pdf" class="btn-download btn-pdf" data-en="⬇️ Download PDF" data-ar="⬇️ تنزيل PDF">⬇️ Download PDF</a>
                         </div>
                     </div>
                 </div>
@@ -521,27 +532,28 @@
 
             <!-- Chat Tab -->
             <div class="tab-pane fade" id="chatTab">
-                <div class="report-section-title">💬 Ask Anything About Your Data</div>
+                <div class="report-section-title">💬 <span data-en="Ask Anything About Your Data" data-ar="اسأل أي شيء عن بياناتك">Ask Anything About Your Data</span></div>
                 <div style="display:flex; flex-wrap:wrap; gap:6px; margin:15px 0;">
-                    <button class="suggestion-btn" onclick="sendSuggestion('What are the column names?')">📋 Columns</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('What is the average of each numeric column?')">📊 Averages</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('Were there any missing values?')">❓ Missing Values</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('Did you fix any class imbalance?')">⚖️ Imbalance</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('Were there any highly correlated columns?')">🔗 Correlation</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('How many duplicates were removed?')">🗑️ Duplicates</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('What is the overall data quality score?')">🎯 Quality Score</button>
-                    <button class="suggestion-btn" onclick="sendSuggestion('What are the max and min values?')">📈 Max and Min</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the column names?" data-ar="ما هي أسماء الأعمدة؟">📋 Columns</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the average of each numeric column?" data-ar="ما هو متوسط كل عمود رقمي؟">📊 Averages</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any missing values?" data-ar="هل كانت هناك قيم مفقودة؟">❓ Missing Values</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Did you fix any class imbalance?" data-ar="هل تم إصلاح عدم توازن الفئات؟">⚖️ Imbalance</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="Were there any highly correlated columns?" data-ar="هل كانت هناك أعمدة مرتبطة بشكل كبير؟">🔗 Correlation</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="How many duplicates were removed?" data-ar="كم عدد التكرارات التي تم حذفها؟">🗑️ Duplicates</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What is the overall data quality score?" data-ar="ما هي درجة جودة البيانات الإجمالية؟">🎯 Quality Score</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion(this)" data-en="What are the max and min values?" data-ar="ما هي القيم القصوى والدنيا؟">📈 Max and Min</button>
                 </div>
                 <div class="chat-container" id="chatContainer">
-                    <div class="chat-bubble bot">
-                        👋 Hello! I have full access to your dataset, quality scores and all processing steps. Ask me anything about your data in any language!
+                    <div class="chat-bubble bot" id="welcomeMsg">
+                        👋 Hello! I have full access to your dataset and all processing steps. Ask me anything about your data in any language!
                     </div>
                 </div>
                 <div class="chat-input-area">
                     <input type="text" class="chat-input" id="chatInput"
                         placeholder="Ask anything about your data..."
+                        id="chatInputField"
                         onkeypress="handleKey(event)">
-                    <button class="btn-send" onclick="sendMessage()">Send ➤</button>
+                    <button class="btn-send" onclick="sendMessage()" id="sendBtn" data-en="Send ➤" data-ar="إرسال ➤">Send ➤</button>
                 </div>
             </div>
 
@@ -549,32 +561,90 @@
     </div>
     {% endif %}
 
-    <footer>Universal DataFlow System &copy; 2026 — Powered by AI and Flask</footer>
+    <footer>
+        <span data-en="Universal DataFlow System © 2026 — Powered by AI and Flask"
+              data-ar="نظام يونيفرسال داتافلو © 2026 — مدعوم بالذكاء الاصطناعي وFlask">
+            Universal DataFlow System © 2026 — Powered by AI and Flask
+        </span>
+    </footer>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    // ── Language System ──────────────────────────────
+    let currentLang = 'en';
+
+    function setLang(lang) {
+        currentLang = lang;
+        const html = document.getElementById('htmlRoot');
+        const body = document.body;
+        const btnEn = document.getElementById('btnEn');
+        const btnAr = document.getElementById('btnAr');
+
+        if (lang === 'ar') {
+            html.setAttribute('lang', 'ar');
+            html.setAttribute('dir', 'rtl');
+            body.classList.add('rtl');
+            btnEn.classList.remove('active');
+            btnAr.classList.add('active');
+        } else {
+            html.setAttribute('lang', 'en');
+            html.setAttribute('dir', 'ltr');
+            body.classList.remove('rtl');
+            btnEn.classList.add('active');
+            btnAr.classList.remove('active');
+        }
+
+        // Update all elements with data-en / data-ar
+        document.querySelectorAll('[data-en]').forEach(el => {
+            const text = el.getAttribute('data-' + lang);
+            if (text) el.textContent = text;
+        });
+
+        // Update placeholders
+        const chatInput = document.getElementById('chatInput');
+        if (chatInput) {
+            chatInput.placeholder = lang === 'ar'
+                ? 'اسأل أي شيء عن بياناتك...'
+                : 'Ask anything about your data...';
+        }
+
+        // Update welcome message
+        const welcome = document.getElementById('welcomeMsg');
+        if (welcome) {
+            welcome.textContent = lang === 'ar'
+                ? '👋 مرحباً! لدي وصول كامل إلى بياناتك وجميع خطوات المعالجة. اسألني أي شيء عن بياناتك!'
+                : '👋 Hello! I have full access to your dataset and all processing steps. Ask me anything about your data in any language!';
+        }
+    }
+
+    // ── File & Form ──────────────────────────────────
     function showFileName(input) {
         const name = input.files[0] ? input.files[0].name : '';
-        document.getElementById('fileName').textContent = name ? '📄 Selected: ' + name : '';
+        document.getElementById('fileName').textContent = name
+            ? (currentLang === 'ar' ? '📄 تم الاختيار: ' : '📄 Selected: ') + name
+            : '';
     }
 
     document.getElementById('uploadForm').addEventListener('submit', function(e) {
         const fileInput = document.getElementById('fileInput');
         if (!fileInput.files[0]) {
             e.preventDefault();
-            alert('Please select a CSV file first.');
+            alert(currentLang === 'ar' ? 'الرجاء اختيار ملف CSV أولاً.' : 'Please select a CSV file first.');
             return;
         }
         document.getElementById('loading').style.display = 'block';
         document.getElementById('processBtn').disabled = true;
-        document.getElementById('processBtn').textContent = 'Processing...';
+        document.getElementById('processBtn').textContent = currentLang === 'ar' ? 'جارٍ المعالجة...' : 'Processing...';
     });
 
+    // ── Chat ─────────────────────────────────────────
     function handleKey(e) { if (e.key === 'Enter') sendMessage(); }
 
-    function sendSuggestion(text) {
-        document.getElementById('chatInput').value = text;
+    function sendSuggestion(btn) {
+        const question = btn.getAttribute('data-' + currentLang) || btn.getAttribute('data-en');
+        document.getElementById('chatInput').value = question;
         sendMessage();
     }
 
@@ -584,7 +654,7 @@
         if (!message) return;
         appendMessage(message, 'user');
         input.value = '';
-        const typing = appendMessage('Thinking...', 'bot');
+        const typing = appendMessage(currentLang === 'ar' ? 'جارٍ التفكير...' : 'Thinking...', 'bot');
         try {
             const response = await fetch('/chat', {
                 method: 'POST',
@@ -596,14 +666,14 @@
             appendMessage(data.reply, 'bot');
         } catch {
             typing.remove();
-            appendMessage('Error. Please try again.', 'bot');
+            appendMessage(currentLang === 'ar' ? 'خطأ. حاول مرة أخرى.' : 'Error. Please try again.', 'bot');
         }
     }
 
     function appendMessage(text, type) {
         const container = document.getElementById('chatContainer');
         const bubble = document.createElement('div');
-        bubble.className = `chat-bubble ${type}`;
+        bubble.className = 'chat-bubble ' + type;
         bubble.textContent = text;
         container.appendChild(bubble);
         container.scrollTop = container.scrollHeight;

@@ -1,4 +1,5 @@
 import pandas as pd
+import time
 import numpy as np
 import io
 import os
@@ -514,6 +515,7 @@ def process_data():
         return render_template('index.html', message="No file selected")
 
     try:
+        start_time = time.time()
         df_original = pd.read_csv(file)
         df_cleaned, summary, log = process_dataframe(df_original.copy())
         df_ml_ready = create_ml_ready(df_cleaned)
@@ -599,6 +601,7 @@ def process_data():
             columns=list(df_cleaned.columns),
             preprocessing_log=log,
             quality_scores=quality_scores,
+            processing_time=round(time.time() - start_time, 2),
         )
 
     except Exception as e:
