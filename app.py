@@ -122,8 +122,7 @@ def calculate_quality_scores(df_orig, df_clean, summary):
     imbalance_fixed = summary.get('imbalance_fixed', [])
     if imbalance_fixed:
         # Calculate improvement
-        improvement = min(100, len(imbalance_fixed) * 20)
-        scores['imbalance_score'] = improvement
+        scores['imbalance_score'] = 100
         scores['imbalance_fixed_count'] = len(imbalance_fixed)
         scores['imbalance_label'] = f"{len(imbalance_fixed)} column(s) balanced"
     else:
@@ -878,7 +877,7 @@ def download_pdf():
             grade_label = quality_scores.get('grade_label', '')
 
             overall_data = [
-                ['Overall Data Quality Score', str(overall) + '%  |  Grade: ' + str(grade) + '  |  ' + str(grade_label)],
+                ['Overall Data Quality Score', f"{overall}%  |  Grade: {grade}  |  {grade_label}']
             ]
             overall_table = Table(overall_data, colWidths=[2.5*inch, 4*inch])
             overall_table.setStyle(TableStyle([
