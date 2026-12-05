@@ -172,6 +172,22 @@
                 <input type="file" id="fileInput" name="file" accept=".csv" onchange="showFileName(this)">
             </div>
             <div class="file-name" id="fileName"></div>
+            <div style="margin:15px 0; padding:15px; background:#f7fafc; border-radius:12px; border:1px solid #e2e8f0;">
+                <label for="targetCol" style="font-weight:600; color:#4a5568;"
+                       data-en="🎯 Target column (optional)" data-de="🎯 Zielspalte (optional)" data-ar="🎯 عمود الهدف (اختياري)">🎯 Target column (optional)</label>
+                <input type="text" class="form-control mt-2" id="targetCol" name="target_col" placeholder="e.g. Diabetes_binary">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="balanceCheck" name="balance">
+                    <label class="form-check-label" for="balanceCheck"
+                           data-en="Balance the classes of the target column (binary targets only)"
+                           data-de="Klassen der Zielspalte ausbalancieren (nur binäre Zielspalten)"
+                           data-ar="موازنة فئات عمود الهدف (للأعمدة الثنائية فقط)">Balance the classes of the target column (binary targets only)</label>
+                </div>
+                <div style="color:#a0aec0; font-size:0.85rem; margin-top:5px;"
+                     data-en="Without a target column, the data is cleaned but its distributions stay unchanged."
+                     data-de="Ohne Zielspalte werden die Daten bereinigt, ihre Verteilungen bleiben unverändert."
+                     data-ar="بدون عمود هدف تُنظَّف البيانات وتبقى توزيعاتها كما هي.">Without a target column, the data is cleaned but its distributions stay unchanged.</div>
+            </div>
             <button type="submit" class="btn btn-process" id="processBtn"
                     data-en="⚡ Process and Analyze Data" data-de="⚡ Daten verarbeiten und analysieren" data-ar="⚡ معالجة وتحليل البيانات">
                 ⚡ Process and Analyze Data
@@ -281,7 +297,7 @@
                     <div class="progress">
                         <div class="progress-bar" style="width:{{ quality_scores.imbalance_score }}%; background:{% if quality_scores.imbalance_score >= 90 %}#38a169{% elif quality_scores.imbalance_score >= 70 %}#d69e2e{% else %}#e53e3e{% endif %}"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.imbalance_label }} ✓</div>
+                    <div class="quality-card-detail">{{ quality_scores.imbalance_label }}</div>
                 </div>
 
                 <div class="quality-card">
@@ -298,12 +314,12 @@
                 <div class="quality-card">
                     <div class="quality-card-header">
                         <div class="quality-card-name">📊 <span data-en="Data Volume" data-de="Datenvolumen" data-ar="حجم البيانات">Data Volume</span></div>
-                        <div class="quality-card-pct" style="color:#68d391;">100%</div>
+                        <div class="quality-card-pct" style="color:{% if quality_scores.data_volume_pct >= 80 %}#68d391{% elif quality_scores.data_volume_pct >= 50 %}#f6ad55{% else %}#fc8181{% endif %};">{{ quality_scores.data_volume_pct }}%</div>
                     </div>
                     <div class="progress">
-                        <div class="progress-bar" style="width:100%; background:#38a169;"></div>
+                        <div class="progress-bar" style="width:{{ quality_scores.data_volume_pct }}%; background:{% if quality_scores.data_volume_pct >= 80 %}#38a169{% elif quality_scores.data_volume_pct >= 50 %}#d69e2e{% else %}#e53e3e{% endif %};"></div>
                     </div>
-                    <div class="quality-card-detail">{{ quality_scores.data_reduction_label }} ✓</div>
+                    <div class="quality-card-detail">{{ quality_scores.data_reduction_label }}</div>
                 </div>
 
             </div>
@@ -376,8 +392,8 @@
                         <div class="report-stat orange">
                             <div class="report-stat-icon">⚖️</div>
                             <div>
-                                <div class="report-stat-value" data-en="Auto" data-de="Automatisch" data-ar="تلقائي">Auto</div>
-                                <div class="report-stat-label" data-en="Imbalance Handled" data-de="Ungleichgewicht behandelt" data-ar="عدم التوازن معالج">Imbalance Handled</div>
+                                <div class="report-stat-value">{{ balance_status }}</div>
+                                <div class="report-stat-label" data-en="Class Balancing" data-de="Klassenausgleich" data-ar="موازنة الفئات">Class Balancing</div>
                             </div>
                         </div>
                     </div>
