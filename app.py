@@ -92,6 +92,18 @@ def format_report(text):
     return '\n'.join(result)
 
 
+def compact_stats(df, max_cols=30):
+    """Short statistics for the AI prompts: fewer tokens -> no timeouts on the free API tier."""
+    cols = list(df.columns)[:max_cols]
+    num = df[cols].select_dtypes(include='number')
+    parts = []
+    if not num.empty:
+        parts.append(num.describe().T[['mean', 'std', 'min', 'max']].round(2).to_string())
+    for col in df[cols].select_dtypes(exclude='number').columns[:10]:
+        parts.append(str(col) + ' top values: ' + str(df[col].value_counts().head(3).to_dict()))
+    return '\n'.join(parts)
+
+
 def calculate_quality_scores(df_orig, df_clean, summary):
     scores = {}
 
@@ -120,14 +132,14 @@ def calculate_quality_scores(df_orig, df_clean, summary):
 
     # 3. Imbalance Score
     imbalance_fixed = summary.get('imbalance_fixed', [])
+    scores['imbalance_score'] = 100
+    scores['imbalance_fixed_count'] = len(imbalance_fixed)
     if imbalance_fixed:
-        scores['imbalance_score'] = 100
-        scores['imbalance_fixed_count'] = len(imbalance_fixed)
-        scores['imbalance_label'] = str(len(imbalance_fixed)) + ' column(s) balanced'
+        scores['imbalance_label'] = imbalance_fixed[0]
+    elif summary.get('target_col'):
+        scores['imbalance_label'] = 'Target ' + str(summary['target_col']) + ': no balancing applied'
     else:
-        scores['imbalance_score'] = 100
-        scores['imbalance_fixed_count'] = 0
-        scores['imbalance_label'] = 'Already balanced'
+        scores['imbalance_label'] = 'No target column selected, distributions unchanged'
 
     # 4. Correlation Score
     high_corr = summary.get('high_corr_pairs', [])
@@ -148,9 +160,17 @@ def calculate_quality_scores(df_orig, df_clean, summary):
     if initial > 0:
         reduction = round(abs(initial - final) / initial * 100, 1)
         scores['data_reduction_pct'] = reduction
-        scores['data_reduction_label'] = str(final) + ' rows (from ' + str(initial) + ')'
+        scores['data_volume_pct'] = round(min(final, initial) / initial * 100, 1)
+        parts = [str(final) + ' rows (from ' + str(initial) + ')',
+                 str(summary.get('duplicates', 0)) + ' duplicates removed']
+        if summary.get('balance_rows_removed'):
+            parts.append(str(summary['balance_rows_removed']) + ' removed by ' + str(summary['balance_method']))
+        if summary.get('balance_rows_added'):
+            parts.append(str(summary['balance_rows_added']) + ' duplicated by ' + str(summary['balance_method']))
+        scores['data_reduction_label'] = ', '.join(parts)
     else:
         scores['data_reduction_pct'] = 0
+        scores['data_volume_pct'] = 100
         scores['data_reduction_label'] = 'No change'
 
     # 6. Overall Score
@@ -373,7 +393,7 @@ def generate_charts(df):
     return charts
 
 
-def process_dataframe(df):
+def process_dataframe(df, target_col=None, balance=False):
     global processing_summary
     log = []
     summary = {}
@@ -445,30 +465,59 @@ def process_dataframe(df):
     except Exception:
         pass
 
+    # ── Class balancing: ONLY on the target column chosen by the user ──
+    # Balancing feature columns (e.g. Stroke, Veggies) would distort the real
+    # distribution of the data, so it is never done automatically.
     imbalance_fixed = []
-    try:
-        for col in df.columns:
-            if df[col].nunique() == 2:
-                counts = df[col].value_counts()
-                ratio = counts.min() / counts.max()
-                if ratio < 0.5:
-                    majority_class = counts.idxmax()
-                    minority_class = counts.idxmin()
-                    majority = df[df[col] == majority_class]
-                    minority = df[df[col] == minority_class]
-                    if len(df) > 50000:
-                        majority_downsampled = resample(majority, replace=False, n_samples=min(len(minority) * 2, len(majority)), random_state=42)
-                        df = pd.concat([majority_downsampled, minority])
-                        method = 'Undersampling'
-                    else:
-                        minority_upsampled = resample(minority, replace=True, n_samples=len(majority), random_state=42)
-                        df = pd.concat([majority, minority_upsampled])
-                        method = 'Oversampling'
-                    df = df.sample(frac=1, random_state=42).reset_index(drop=True)
-                    imbalance_fixed.append('Column ' + str(col) + ': applied ' + method + ', final rows: ' + str(len(df)))
-                    log.append('Column ' + str(col) + ': imbalance ratio ' + str(round(ratio, 2)) + ', applied ' + method)
-    except Exception:
-        pass
+    summary['target_col'] = target_col or None
+    summary['balance_method'] = None
+    summary['balance_rows_removed'] = 0
+    summary['balance_rows_added'] = 0
+    summary['rows_before_balancing'] = len(df)
+
+    if not target_col:
+        log.append('No target column selected: class balancing skipped, original distributions kept')
+    elif target_col not in df.columns:
+        log.append('Target column "' + str(target_col) + '" not found: class balancing skipped')
+    elif not balance:
+        counts = df[target_col].value_counts()
+        if len(counts) >= 2:
+            ratio = counts.min() / counts.max()
+            log.append('Target column ' + str(target_col) + ': class ratio ' + str(round(ratio, 2))
+                       + ' (balancing not requested)')
+    else:
+        counts = df[target_col].value_counts()
+        if len(counts) != 2:
+            log.append('Target column ' + str(target_col) + ' has ' + str(len(counts))
+                       + ' classes: automatic balancing supports binary targets only, skipped')
+        else:
+            ratio = counts.min() / counts.max()
+            if ratio >= 0.5:
+                log.append('Target column ' + str(target_col) + ': ratio ' + str(round(ratio, 2))
+                           + ', already balanced enough')
+            else:
+                majority = df[df[target_col] == counts.idxmax()]
+                minority = df[df[target_col] == counts.idxmin()]
+                before = len(df)
+                if before > 50000:
+                    # large dataset: reduce the majority class to 2x the minority class
+                    majority = resample(majority, replace=False,
+                                        n_samples=min(len(minority) * 2, len(majority)), random_state=42)
+                    method = 'Undersampling'
+                else:
+                    # small dataset: duplicate minority rows up to the majority size
+                    minority = resample(minority, replace=True, n_samples=len(majority), random_state=42)
+                    method = 'Oversampling'
+                df = pd.concat([majority, minority]).sample(frac=1, random_state=42).reset_index(drop=True)
+                removed = max(0, before - len(df))
+                added = max(0, len(df) - before)
+                summary['balance_method'] = method
+                summary['balance_rows_removed'] = removed
+                summary['balance_rows_added'] = added
+                change = ('removed ' + str(removed) + ' rows') if removed else ('added ' + str(added) + ' duplicated rows')
+                imbalance_fixed.append('Column ' + str(target_col) + ': ' + method + ', ' + change)
+                log.append('Target column ' + str(target_col) + ': ratio ' + str(round(ratio, 2)) + ', applied '
+                           + method + ' (' + change + '). Note: for model training, balance only the training split.')
 
     summary['final_rows'] = len(df)
     summary['final_cols'] = len(df.columns)
@@ -517,11 +566,13 @@ def process_data():
     try:
         start_time = time.time()
         df_original = pd.read_csv(file)
-        df_cleaned, summary, log = process_dataframe(df_original.copy())
+        target_col = request.form.get('target_col', '').strip()
+        balance = request.form.get('balance') == 'on'
+        df_cleaned, summary, log = process_dataframe(df_original.copy(), target_col, balance)
         df_ml_ready = create_ml_ready(df_cleaned)
         quality_scores = calculate_quality_scores(df_original, df_cleaned, summary)
 
-        real_stats = df_cleaned.describe(include='all').to_string()
+        real_stats = compact_stats(df_cleaned)
 
         preprocessing_prompt = (
             "Write a professional data preprocessing report.\n"
@@ -548,10 +599,12 @@ def process_data():
                     {"role": "user", "content": preprocessing_prompt}
                 ],
                 model="llama-3.1-8b-instant",
-                timeout=30,
+                timeout=45,
+                max_tokens=900,
             )
             latest_ai_report = format_report(clean_text(response.choices[0].message.content))
-        except Exception:
+        except Exception as ai_err:
+            print("AI report error:", repr(ai_err), flush=True)
             latest_ai_report = format_report("Data was processed successfully. AI report generation timed out.")
 
         viz_prompt = (
@@ -579,10 +632,12 @@ def process_data():
                     {"role": "user", "content": viz_prompt}
                 ],
                 model="llama-3.1-8b-instant",
-                timeout=30,
+                timeout=45,
+                max_tokens=900,
             )
             latest_viz_report = format_report(clean_text(viz_response.choices[0].message.content))
-        except Exception:
+        except Exception as viz_err:
+            print("Visualization report error:", repr(viz_err), flush=True)
             latest_viz_report = format_report("Visualization report generation timed out. Charts are available below.")
 
         charts = generate_charts(df_cleaned)
@@ -601,6 +656,7 @@ def process_data():
             columns=list(df_cleaned.columns),
             preprocessing_log=log,
             quality_scores=quality_scores,
+            balance_status=(summary.get('balance_method') or 'Off'),
             processing_time=round(time.time() - start_time, 2),
         )
 
@@ -620,7 +676,7 @@ def chat():
         return jsonify({"reply": "Please enter a question."})
 
     try:
-        real_stats = df_cleaned.describe(include='all').to_string()
+        real_stats = compact_stats(df_cleaned)
         sample_data = df_cleaned.head(5).to_string()
 
         system_prompt = (
@@ -798,7 +854,7 @@ def download_pdf():
                 ['Duplicates', str(quality_scores.get('duplicate_score', 0)) + '%', 'Fixed', str(quality_scores.get('duplicate_removed_pct', 0)) + '% removed'],
                 ['Class Imbalance', str(quality_scores.get('imbalance_score', 0)) + '%', 'Balanced', quality_scores.get('imbalance_label', '')],
                 ['Correlation', str(quality_scores.get('correlation_score', 0)) + '%', 'Checked', quality_scores.get('correlation_label', '')],
-                ['Data Volume', '100%', 'Processed', quality_scores.get('data_reduction_label', '')],
+                ['Data Volume', str(quality_scores.get('data_volume_pct', 100)) + '%', 'Processed', quality_scores.get('data_reduction_label', '')],
             ]
             scores_table = Table(scores_data, colWidths=[1.8*inch, 1*inch, 1.2*inch, 2.5*inch])
             scores_table.setStyle(TableStyle([
