@@ -175,14 +175,15 @@
             <div style="margin:15px 0; padding:15px; background:#f7fafc; border-radius:12px; border:1px solid #e2e8f0;">
                 <label for="targetCol" style="font-weight:600; color:#4a5568;"
                        data-en="🎯 Target column (optional)" data-de="🎯 Zielspalte (optional)" data-ar="🎯 عمود الهدف (اختياري)">🎯 Target column (optional)</label>
-                <input type="text" class="form-control mt-2" id="targetCol" name="target_col" placeholder="e.g. Diabetes_binary">
-                <div class="form-check mt-2">
-                    <input class="form-check-input" type="checkbox" id="balanceCheck" name="balance">
-                    <label class="form-check-label" for="balanceCheck"
+                <input type="text" class="form-control mt-2" id="targetCol" name="target_col" placeholder="e.g. Diabetes_binary"
+                       oninput="document.getElementById('balanceCheck').checked = this.value.trim() !== ''">
+                <label for="balanceCheck" style="display:flex; align-items:center; gap:12px; margin-top:12px; padding:12px 14px; background:#eef0ff; border:2px solid #667eea; border-radius:10px; cursor:pointer;">
+                    <input type="checkbox" id="balanceCheck" name="balance" style="width:24px; height:24px; accent-color:#667eea; cursor:pointer; flex-shrink:0;">
+                    <span style="font-weight:600; color:#4c51bf;"
                            data-en="Balance the classes of the target column (binary targets only)"
                            data-de="Klassen der Zielspalte ausbalancieren (nur binäre Zielspalten)"
-                           data-ar="موازنة فئات عمود الهدف (للأعمدة الثنائية فقط)">Balance the classes of the target column (binary targets only)</label>
-                </div>
+                           data-ar="موازنة فئات عمود الهدف (للأعمدة الثنائية فقط)">Balance the classes of the target column (binary targets only)</span>
+                </label>
                 <div style="color:#a0aec0; font-size:0.85rem; margin-top:5px;"
                      data-en="Without a target column, the data is cleaned but its distributions stay unchanged."
                      data-de="Ohne Zielspalte werden die Daten bereinigt, ihre Verteilungen bleiben unverändert."
