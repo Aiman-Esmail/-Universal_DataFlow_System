@@ -1,3 +1,4 @@
+import gc
 import pandas as pd
 import time
 import numpy as np
@@ -412,7 +413,7 @@ def process_dataframe(df, target_col=None, balance=False):
         log.append('Removed ' + str(len(empty_cols)) + ' completely empty columns: ' + str(empty_cols))
 
     if summary['duplicates'] > 0:
-        df = df.drop_duplicates().copy()
+        df = df.drop_duplicates()
         log.append('Removed ' + str(summary['duplicates']) + ' duplicate rows')
 
     constant_cols = [col for col in df.columns if df[col].nunique() <= 1]
@@ -532,6 +533,15 @@ def process_dataframe(df, target_col=None, balance=False):
     return df, summary, log
 
 
+def shrink_dtypes(df):
+    # downcast numbers to the smallest type that holds them: cuts memory by 50-85%
+    for col in df.select_dtypes(include='float').columns:
+        df[col] = pd.to_numeric(df[col], downcast='float')
+    for col in df.select_dtypes(include='integer').columns:
+        df[col] = pd.to_numeric(df[col], downcast='integer')
+    return df
+
+
 def create_ml_ready(df):
     df_ml = df.copy()
     for col in df_ml.select_dtypes(include='object').columns:
@@ -568,7 +578,12 @@ def process_data():
 
     try:
         start_time = time.time()
-        df_original = pd.read_csv(file)
+        # free the previous upload before loading a new one (Render free tier has 512 MB RAM)
+        df_original = df_cleaned = df_ml_ready = None
+        gc.collect()
+        # read in chunks and shrink each one: parsing a large CSV at once can exceed 512 MB
+        df_original = pd.concat([shrink_dtypes(chunk) for chunk in pd.read_csv(file, chunksize=50000)],
+                                ignore_index=True)
         target_col = request.form.get('target_col', '').strip()
         balance = request.form.get('balance') == 'on'
         df_cleaned, summary, log = process_dataframe(df_original.copy(), target_col, balance)
