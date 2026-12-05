@@ -23,6 +23,9 @@ from reportlab.lib.units import inch
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+# llama-3.1-8b-instant was shut down by Groq on 16.08.2026; openai/gpt-oss-20b is the official replacement.
+# Can be changed on Render via the GROQ_MODEL environment variable without touching the code.
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 
 df_original = None
 df_cleaned = None
@@ -598,9 +601,8 @@ def process_data():
                     {"role": "system", "content": "You are a professional Data Analyst. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or any markdown. Use numbered sections and plain paragraphs only."},
                     {"role": "user", "content": preprocessing_prompt}
                 ],
-                model="llama-3.1-8b-instant",
+                model=GROQ_MODEL,
                 timeout=45,
-                max_tokens=900,
             )
             latest_ai_report = format_report(clean_text(response.choices[0].message.content))
         except Exception as ai_err:
@@ -631,9 +633,8 @@ def process_data():
                     {"role": "system", "content": "You are a Data Visualization Expert. Write clean reports in plain English. Never use asterisks, hashtags, bullet symbols, or markdown. Use numbered sections and plain paragraphs only."},
                     {"role": "user", "content": viz_prompt}
                 ],
-                model="llama-3.1-8b-instant",
+                model=GROQ_MODEL,
                 timeout=45,
-                max_tokens=900,
             )
             latest_viz_report = format_report(clean_text(viz_response.choices[0].message.content))
         except Exception as viz_err:
@@ -704,7 +705,7 @@ def chat():
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message}
             ],
-            model="llama-3.1-8b-instant",
+            model=GROQ_MODEL,
             timeout=30,
         )
         reply = clean_text(response.choices[0].message.content)
